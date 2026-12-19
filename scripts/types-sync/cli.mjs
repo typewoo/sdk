@@ -45,7 +45,12 @@ import { writeJson, writeMarkdown, assignDriftIds } from './report.mjs';
 import { sortKeysDeep } from './normalise.mjs';
 import { buildSdkSourceIndex } from './sdk-source-index.mjs';
 import { reconcileAcrossVersions } from './reconcile.mjs';
-import { loadRouteAllowlist, computeRouteCoverage } from './route-coverage.mjs';
+import {
+  computeParamCoverage,
+  computeRouteCoverage,
+  loadParamAllowlist,
+  loadRouteAllowlist,
+} from './route-coverage.mjs';
 import { pickLatestSnapshot } from './snapshots.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -417,6 +422,13 @@ async function runCheck(args) {
       allowlist
     );
     drifts.push(...coverageDrifts);
+    drifts.push(
+      ...computeParamCoverage(
+        latestSnapshot,
+        registry,
+        loadParamAllowlist(ROUTE_ALLOWLIST_PATH)
+      )
+    );
   }
 
   const meta = {

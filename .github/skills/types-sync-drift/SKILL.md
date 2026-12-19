@@ -119,7 +119,8 @@ Each `DriftRecord` has: `surface`, `route`, `kind` (response/request/query), `fi
 
 | Drift Kind                     | Default Severity (response / request / query) | Meaning                                                                            |
 | ------------------------------ | --------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `missing-in-sdk`               | error / error / warn                          | Field exists in WC upstream but not in the SDK Zod schema.                         |
+| `missing-in-sdk`               | error / error / error                         | Field exists in WC upstream but not in the SDK Zod schema.                         |
+| `param-missing-sdk`            | — / error / error                             | WC accepts a parameter on a registered route that has no query/request schema.     |
 | `extra-in-sdk`                 | error / error / error                         | Field exists in SDK Zod schema but not in upstream WC. SDK is fabricating a field. |
 | `type-mismatch`                | error / error / error                         | Primary type disagrees (e.g., SDK says `string`, WC says `integer`).               |
 | `enum-drift`                   | error / error / error                         | Enum values differ between SDK and WC.                                             |
@@ -149,6 +150,10 @@ For every resolution, the verify step is the same:
 pnpm run types:sync:local
 # Confirm the drift kind no longer appears (or drops to info)
 ```
+
+### `param-missing-sdk`
+
+The route has a schema registered (usually the response), but none for its query or body, so WC's parameters were not compared with anything. Add a query/request schema, use it in the service method instead of an inline type, and register it. If the parameter is deliberately left out, list it under `params` in `route-allowlist.json` with a reason.
 
 ### `missing-in-sdk`
 
