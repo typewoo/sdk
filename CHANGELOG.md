@@ -1,3 +1,17 @@
+## 4.2.0 (2026-12-19)
+
+### 🚀 Features
+
+- **core:** support the WooCommerce 11.4 types ([d4376a1](https://github.com/typewoo/sdk/commit/d4376a1))
+
+### 🩹 Fixes
+
+- **types-sync:** leave null out of captured enums ([b78be7f](https://github.com/typewoo/sdk/commit/b78be7f))
+
+### 🧹 Chores
+
+- **types-sync:** add WooCommerce 11.4.1 to support window ([5e6f544](https://github.com/typewoo/sdk/commit/5e6f544))
+
 ## 4.1.0 (2026-12-19)
 
 ### 🚀 Features
