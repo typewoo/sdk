@@ -1,8 +1,8 @@
 ﻿import { z } from 'zod';
 import { CartErrorResponseSchema } from '../cart/cart.error.schema.js';
-import { CartItemResponseSchema } from '../cart-item/cart.item.schema.js';
 import { OrderBillingResponseSchema } from './order.billing.schema.js';
 import { OrderCouponResponseSchema } from './order.coupon.schema.js';
+import { OrderItemResponseSchema } from './order.item.schema.js';
 import { OrderShippingResponseSchema } from './order.shipping.schema.js';
 import { OrderTotalResponseSchema } from './order.total.schema.js';
 
@@ -19,7 +19,7 @@ export const OrderResponseSchema = z.looseObject({
     'Current set billing address for the customer.'
   ),
   items: z
-    .array(CartItemResponseSchema)
+    .array(OrderItemResponseSchema)
     .optional()
     .describe('Line items data.'),
   needs_payment: z

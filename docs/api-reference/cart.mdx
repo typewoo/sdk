@@ -367,7 +367,12 @@ interface CartItemResponse {
   permalink: string;
   images: ImageResponse[];
   variation: CartItemVariationResponse[];
-  item_data: unknown[];
+  item_data: {
+    name: string;
+    value: string;
+    display: string;
+    raw_key?: string; // WooCommerce 11.2+
+  }[];
   prices: CartItemPriceResponse;
   totals: CartItemTotalResponse;
   catalog_visibility: string;

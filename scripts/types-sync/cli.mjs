@@ -454,8 +454,10 @@ async function runCheck(args) {
   // Errors always fail CI. Warns are signal but non-fatal by default; pass
   // --strict to fail on warns too.
   const failOnWarn = args.strict === true;
-  if ((counts.error ?? 0) > 0) process.exit(1);
-  if (failOnWarn && (counts.warn ?? 0) > 0) process.exit(1);
+  // Set exitCode instead of calling process.exit(): exiting right away cuts
+  // off `--json` output that is still being written to a pipe.
+  if ((counts.error ?? 0) > 0) process.exitCode = 1;
+  if (failOnWarn && (counts.warn ?? 0) > 0) process.exitCode = 1;
 }
 
 /**
