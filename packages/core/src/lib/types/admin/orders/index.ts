@@ -6,6 +6,7 @@ import { AdminOrderQueryParamsSchema } from './order.query.schema.js';
 import {
   AdminOrderNoteSchema,
   AdminOrderNoteCreateRequestSchema,
+  AdminOrderNoteQueryParamsSchema,
 } from './order-note.schema.js';
 import {
   AdminOrderActionResultSchema,
@@ -98,6 +99,12 @@ schemaRegistry.add(AdminOrderNoteSchema, {
   route: '/wc/v3/orders/(?P<order_id>[\\d]+)/notes',
   kind: 'response',
   alsoAt: ['/wc/v3/orders/(?P<order_id>[\\d]+)/notes/(?P<id>[\\d]+)'],
+});
+schemaRegistry.add(AdminOrderNoteQueryParamsSchema, {
+  surface: 'admin',
+  route: '/wc/v3/orders/(?P<order_id>[\\d]+)/notes',
+  kind: 'query',
+  method: 'GET',
 });
 schemaRegistry.add(AdminOrderNoteCreateRequestSchema, {
   surface: 'admin',

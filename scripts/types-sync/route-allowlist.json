@@ -594,5 +594,103 @@
       "reason": "AI agent readiness check (WooCommerce 11.4+); backs wp-admin settings pages.",
       "addedAt": "2026-12-19"
     }
+  ],
+  "params": [
+    {
+      "surface": "admin",
+      "route": "/wc/v3/data/currencies/(?P<currency>[\\w-]{3})",
+      "kind": "query",
+      "fields": ["location"],
+      "reason": "The currency code under another name; the route already takes it in the path.",
+      "addedAt": "2026-12-19"
+    },
+    {
+      "surface": "admin",
+      "route": "/wc/v3/settings/(?P<group_id>[\\w-]+)",
+      "kind": "query",
+      "fields": ["group"],
+      "reason": "The settings group under another name; the route already takes it in the path.",
+      "addedAt": "2026-12-19"
+    },
+    {
+      "surface": "admin",
+      "route": "/wc/v3/settings/(?P<group_id>[\\w-]+)/(?P<id>[\\w-]+)",
+      "kind": "query",
+      "fields": ["group"],
+      "reason": "The settings group under another name; the route already takes it in the path.",
+      "addedAt": "2026-12-19"
+    },
+    {
+      "surface": "analytics",
+      "route": "/wc-analytics/reports/performance-indicators/allowed",
+      "kind": "query",
+      "fields": ["after", "before", "stats"],
+      "reason": "Copied from the performance-indicators report; getAllowed() only lists the available indicators.",
+      "addedAt": "2026-12-19"
+    },
+    {
+      "surface": "store",
+      "route": "/wc/store/v1/products/(?P<slug>[\\S]+)",
+      "kind": "query",
+      "fields": ["id"],
+      "reason": "Belongs to the lookup by ID; this route takes the slug in the path.",
+      "addedAt": "2026-12-19"
+    },
+    {
+      "surface": "store",
+      "route": "/wc/store/v1/cart/apply-coupon",
+      "kind": "request",
+      "fields": ["code"],
+      "reason": "Sent by applyCoupon() from its argument.",
+      "addedAt": "2026-12-19"
+    },
+    {
+      "surface": "store",
+      "route": "/wc/store/v1/cart/remove-coupon",
+      "kind": "request",
+      "fields": ["code"],
+      "reason": "Sent by removeCoupon() from its argument.",
+      "addedAt": "2026-12-19"
+    },
+    {
+      "surface": "store",
+      "route": "/wc/store/v1/cart/coupons",
+      "kind": "request",
+      "fields": ["code", "discount_type"],
+      "reason": "The cart coupon service takes the code as an argument; a coupon's discount type is not set from the cart.",
+      "addedAt": "2026-12-19"
+    },
+    {
+      "surface": "store",
+      "route": "/wc/store/v1/cart/remove-item",
+      "kind": "request",
+      "fields": ["key"],
+      "reason": "Sent by the cart service from its argument.",
+      "addedAt": "2026-12-19"
+    },
+    {
+      "surface": "store",
+      "route": "/wc/store/v1/cart/select-shipping-rate",
+      "kind": "request",
+      "fields": ["package_id", "rate_id"],
+      "reason": "Sent by selectShippingRate() from its arguments.",
+      "addedAt": "2026-12-19"
+    },
+    {
+      "surface": "store",
+      "route": "/wc/store/v1/cart/items",
+      "kind": "request",
+      "fields": ["extensions"],
+      "reason": "Extension data on a cart item; not offered by the cart item service yet.",
+      "addedAt": "2026-12-19"
+    },
+    {
+      "surface": "store",
+      "route": "/wc/store/v1/cart/items/(?P<key>[\\w-]{32})",
+      "kind": "request",
+      "fields": ["extensions", "quantity"],
+      "reason": "quantity is an argument of the cart item service; extension data is not offered yet.",
+      "addedAt": "2026-12-19"
+    }
   ]
 }

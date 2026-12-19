@@ -57,6 +57,136 @@ export function loadRouteAllowlist(filePath) {
 }
 
 /**
+ * Load the `params` section of the allowlist: parameters of a registered
+ * route that the SDK deliberately has no schema for. Fields are listed one by
+ * one, so a parameter WooCommerce adds later is still reported.
+ *
+ * @param {string} filePath Absolute path to route-allowlist.json
+ * @returns {Map<string, Set<string>>} "surface|route|kind" → field names
+ */
+export function loadParamAllowlist(filePath) {
+  let raw;
+  try {
+    raw = JSON.parse(readFileSync(filePath, 'utf8'));
+  } catch (err) {
+    if (err.code === 'ENOENT') return new Map();
+    throw err;
+  }
+
+  const map = new Map();
+  for (const entry of raw?.params ?? []) {
+    const id = `${entry?.surface}|${entry?.route}|${entry?.kind}`;
+    const missing = ['surface', 'route', 'kind', 'reason', 'addedAt'].find(
+      (k) => typeof entry?.[k] !== 'string' || entry[k].trim() === ''
+    );
+    if (missing) {
+      throw new Error(
+        `route-allowlist.json: params ${id} needs \`${missing}\``
+      );
+    }
+    if (!PARAM_KINDS.includes(entry.kind)) {
+      throw new Error(
+        `route-allowlist.json: params ${id} \`kind\` must be query or request`
+      );
+    }
+    if (!Array.isArray(entry.fields) || entry.fields.length === 0) {
+      throw new Error(
+        `route-allowlist.json: params ${id} needs a non-empty \`fields\` array`
+      );
+    }
+    map.set(id, new Set([...(map.get(id) ?? []), ...entry.fields]));
+  }
+  return map;
+}
+
+const PARAM_KINDS = ['query', 'request'];
+
+/** Top-level parameters WC accepts on a route, without its path params. */
+function upstreamParams(route, upstreamRoute, kind) {
+  const pathParams = new Set(
+    [...route.matchAll(/\(\?P<(\w+)>/g)].map((m) => m[1])
+  );
+  const params = new Map();
+  for (const method of Object.values(upstreamRoute?.[kind] ?? {})) {
+    for (const [name, def] of Object.entries(method?.fields ?? {})) {
+      if (name === 'context' || pathParams.has(name)) continue;
+      if (/[.[]/.test(name)) continue; // nested: its parent is reported
+      if (!params.has(name)) params.set(name, def);
+    }
+  }
+  return params;
+}
+
+/**
+ * Report parameters of registered routes that nothing compares. A route counts
+ * as covered once any schema is registered for it, so a route with only a
+ * response schema would otherwise hide every query or body parameter WC adds.
+ *
+ * @param {object} snapshot The captured upstream snapshot
+ * @param {Array<{surface: string, route: string, kind: string}>} registry
+ * @param {Map<string, Set<string>>} allowlist See loadParamAllowlist
+ * @returns {Array<object>} Drift records
+ */
+export function computeParamCoverage(snapshot, registry, allowlist) {
+  const surfaces = snapshot?.surfaces ?? {};
+  const mappedRoutes = new Set(registry.map((e) => `${e.surface}|${e.route}`));
+  const mappedKinds = new Set(
+    registry.map((e) => `${e.surface}|${e.route}|${e.kind}`)
+  );
+  const drifts = [];
+
+  for (const key of [...mappedRoutes].sort()) {
+    const split = key.indexOf('|');
+    const surface = key.slice(0, split);
+    const route = key.slice(split + 1);
+    for (const kind of PARAM_KINDS) {
+      if (mappedKinds.has(`${key}|${kind}`)) continue;
+      // WC publishes the single-item args for batch routes; those are compared
+      // on the item's own create and update routes.
+      if (kind === 'request' && route.endsWith('/batch')) continue;
+      const allowed = allowlist.get(`${key}|${kind}`);
+      const params = upstreamParams(route, surfaces[surface]?.[route], kind);
+      for (const [field, def] of [...params].sort()) {
+        if (allowed?.has(field)) continue;
+        drifts.push({
+          surface,
+          route,
+          kind,
+          field,
+          driftKind: 'param-missing-sdk',
+          severity: 'error',
+          sdk: null,
+          upstream: { type: def.type, description: def.description },
+        });
+      }
+    }
+  }
+
+  // Entries that no longer hide anything: WC dropped the parameter, or the
+  // route has a schema for this kind now.
+  for (const [key, fields] of [...allowlist].sort()) {
+    const surface = key.slice(0, key.indexOf('|'));
+    const kind = key.slice(key.lastIndexOf('|') + 1);
+    const route = key.slice(key.indexOf('|') + 1, key.lastIndexOf('|'));
+    const params = upstreamParams(route, surfaces[surface]?.[route], kind);
+    for (const field of [...fields].sort()) {
+      if (params.has(field) && !mappedKinds.has(key)) continue;
+      drifts.push({
+        surface,
+        route,
+        kind,
+        field,
+        driftKind: 'allowlist-stale',
+        severity: 'warn',
+        sdk: null,
+        upstream: null,
+      });
+    }
+  }
+  return drifts;
+}
+
+/**
  * Compare upstream routes against registry coverage and return drift records
  * for any route that is neither registered nor allowlisted. Emits one
  * `route-missing-sdk` record per gap, severity `error`.

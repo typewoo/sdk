@@ -139,6 +139,37 @@ describe('Admin Order — integration', () => {
     expect(data?.id).toBe(createdNoteId);
   });
 
+  it('lists the order notes in pages', async () => {
+    const { error: createError } = await sdk.admin.orders.createNote(
+      createdOrderId,
+      { note: 'Second integration test note' }
+    );
+    expect(createError).toBeUndefined();
+
+    const all = await sdk.admin.orders.listNotes(createdOrderId);
+    expect(all.error).toBeUndefined();
+    expect(all.data?.length).toBeGreaterThanOrEqual(2);
+
+    // Pagination needs WooCommerce 11.4+, which the test environment runs.
+    const first = await sdk.admin.orders.listNotes(createdOrderId, {
+      page: 1,
+      per_page: 1,
+    });
+    expect(first.error).toBeUndefined();
+    expect(first.data).toHaveLength(1);
+    expect(first.pagination.total).toBe(all.data?.length);
+    expect(first.pagination.totalPages).toBe(all.data?.length);
+    expect(first.pagination.next).toBe(2);
+
+    const second = await sdk.admin.orders.listNotes(createdOrderId, {
+      page: 2,
+      per_page: 1,
+    });
+    expect(second.data).toHaveLength(1);
+    expect(second.data?.[0].id).not.toBe(first.data?.[0].id);
+    expect(second.pagination.previous).toBe(1);
+  });
+
   it('deletes the order note successfully', async () => {
     const { data, error } = await sdk.admin.orders.deleteNote(
       createdOrderId,

@@ -9,6 +9,7 @@ import {
   AdminOrderUpdateRequest,
   AdminOrderNote,
   AdminOrderNoteCreateRequest,
+  AdminOrderNoteQueryParams,
   AdminOrderReceiptRequest,
   AdminOrderReceipt,
   AdminOrderEmailTemplate,
@@ -154,23 +155,27 @@ export class AdminOrderService extends BaseService {
   }
 
   /**
-   * List order notes
+   * List order notes. Returns every note unless `page` or `per_page` is set,
+   * which needs WooCommerce 11.4+: older versions ignore them and leave
+   * `pagination` empty.
    */
   async listNotes(
     orderId: number,
-    params?: {
-      context?: 'view' | 'edit';
-      type?: 'any' | 'customer' | 'internal';
-    },
+    params?: AdminOrderNoteQueryParams,
     options?: RequestOptions
-  ): Promise<ApiResult<AdminOrderNote[]>> {
+  ): Promise<ApiPaginationResult<AdminOrderNote[]>> {
     const query = params
       ? qs.stringify(params, { encodeValuesOnly: true })
       : '';
     const url = `/${this.endpoint}/${orderId}/notes${query ? `?${query}` : ''}`;
 
-    const { data, error } = await this.http.get<AdminOrderNote[]>(url, options);
-    return { data, error };
+    const { data, error, headers } = await this.http.get<AdminOrderNote[]>(
+      url,
+      options
+    );
+    const pagination = extractPagination(headers);
+
+    return { data, error, pagination };
   }
 
   /**

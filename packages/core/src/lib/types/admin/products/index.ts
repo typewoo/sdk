@@ -14,6 +14,7 @@ import { AdminProductCreateRequestSchema } from './product.create.schema.js';
 import { AdminProductUpdateRequestSchema } from './product.update.schema.js';
 import {
   AdminProductQueryParamsSchema,
+  AdminProductGetQueryParamsSchema,
   AdminProductCustomFieldNameQueryParamsSchema,
 } from './product.query.schema.js';
 
@@ -57,6 +58,13 @@ schemaRegistry.add(AdminProductQueryParamsSchema, {
   route: '/wc/v3/products',
   kind: 'query',
   method: 'GET',
+});
+schemaRegistry.add(AdminProductGetQueryParamsSchema, {
+  surface: 'admin',
+  route: '/wc/v3/products/(?P<id>[\\d]+)',
+  kind: 'query',
+  method: 'GET',
+  alsoAt: ['/wc/v3/products/(?P<product_id>[\\d]+)/variations/(?P<id>[\\d]+)'],
 });
 schemaRegistry.add(AdminProductVariationSchema, {
   surface: 'admin',

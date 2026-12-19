@@ -11,6 +11,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 // @ts-expect-error -- .mjs module without types
 import {
   loadRouteAllowlist,
+  loadParamAllowlist,
+  computeParamCoverage,
   computeRouteCoverage,
 } from '../route-coverage.mjs';
 
@@ -175,5 +177,123 @@ describe('computeRouteCoverage', () => {
   it('handles a snapshot with no surfaces gracefully', () => {
     const drifts = computeRouteCoverage({}, [], new Set());
     expect(drifts).toEqual([]);
+  });
+});
+
+describe('loadParamAllowlist', () => {
+  const entry = {
+    surface: 'store',
+    route: '/wc/store/v1/cart/apply-coupon',
+    kind: 'request',
+    fields: ['code'],
+    reason: 'Sent from an argument',
+    addedAt: '2026-12-19',
+  };
+
+  it('returns an empty map when the file or section is missing', () => {
+    expect(loadParamAllowlist(join(tmp, 'nope.json')).size).toBe(0);
+    writeAllowlist({ entries: [] });
+    expect(loadParamAllowlist(allowlistPath).size).toBe(0);
+  });
+
+  it('loads the fields per surface, route and kind', () => {
+    writeAllowlist({ entries: [], params: [entry] });
+    expect(loadParamAllowlist(allowlistPath)).toEqual(
+      new Map([
+        ['store|/wc/store/v1/cart/apply-coupon|request', new Set(['code'])],
+      ])
+    );
+  });
+
+  it.each([
+    ['reason', { reason: ' ' }],
+    ['addedAt', { addedAt: undefined }],
+    ['kind', { kind: 'response' }],
+    ['fields', { fields: [] }],
+  ])('throws when %s is invalid', (name, change) => {
+    writeAllowlist({ entries: [], params: [{ ...entry, ...change }] });
+    expect(() => loadParamAllowlist(allowlistPath)).toThrow(new RegExp(name));
+  });
+});
+
+describe('computeParamCoverage', () => {
+  const NOTES = '/wc/v3/orders/(?P<order_id>[\\d]+)/notes';
+  const param = (type: string) => ({ type, description: 'x' });
+  const snapshot = {
+    surfaces: {
+      admin: {
+        [NOTES]: {
+          query: {
+            GET: {
+              fields: {
+                context: param('string'),
+                order_id: param('integer'),
+                page: param('integer'),
+                type: param('string'),
+              },
+            },
+          },
+          request: {
+            POST: {
+              fields: { note: param('object'), 'note.text': param('string') },
+            },
+          },
+        },
+        '/wc/v3/orders/batch': {
+          request: { POST: { fields: { status: param('string') } } },
+        },
+      },
+    },
+  };
+  const notes = (kind: string) => ({ surface: 'admin', route: NOTES, kind });
+  const found = (registry: unknown[], allowlist = new Map()) =>
+    computeParamCoverage(snapshot, registry, allowlist).map(
+      (d: {
+        kind: string;
+        field: string;
+        driftKind: string;
+        severity: string;
+      }) => [d.severity, d.driftKind, d.kind, d.field].join(' ')
+    );
+
+  it('reports params of a route that only has a response schema', () => {
+    expect(found([notes('response')])).toEqual([
+      'error param-missing-sdk query page',
+      'error param-missing-sdk query type',
+      'error param-missing-sdk request note',
+    ]);
+  });
+
+  it('leaves kinds with a registered schema to the field diff', () => {
+    expect(
+      found([notes('response'), notes('query'), notes('request')])
+    ).toEqual([]);
+  });
+
+  it('still reports a param added next to allowlisted ones', () => {
+    const allowlist = new Map([[`admin|${NOTES}|query`, new Set(['type'])]]);
+    expect(found([notes('response'), notes('request')], allowlist)).toEqual([
+      'error param-missing-sdk query page',
+    ]);
+  });
+
+  it('warns about allowlisted params that hide nothing', () => {
+    const allowlist = new Map([
+      [`admin|${NOTES}|query`, new Set(['page', 'type', 'removed'])],
+      [`admin|${NOTES}|request`, new Set(['note'])],
+    ]);
+    expect(found([notes('response'), notes('request')], allowlist)).toEqual([
+      'warn allowlist-stale query removed',
+      'warn allowlist-stale request note',
+    ]);
+  });
+
+  it('skips batch bodies and routes with no schema at all', () => {
+    expect(
+      found([
+        { surface: 'admin', route: '/wc/v3/orders/batch', kind: 'response' },
+      ])
+    ).toEqual([]);
+    expect(found([])).toEqual([]);
   });
 });

@@ -228,11 +228,11 @@ describe('diffPair – missing-in-sdk', () => {
     expect(drifts[0].severity).toBe('error');
   });
 
-  it('emits warn severity for missing query field', () => {
+  it('emits error severity for missing query field', () => {
     const sdk = makeSchema({});
     const upstream = makeSchema({ per_page: { type: 'integer' } });
     const drifts = diffPair({ ...BASE_ARGS, sdk, upstream, kind: 'query' });
-    expect(drifts[0].severity).toBe('warn');
+    expect(drifts[0].severity).toBe('error');
   });
 });
 

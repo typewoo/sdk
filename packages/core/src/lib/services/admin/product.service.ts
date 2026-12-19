@@ -4,6 +4,7 @@ import * as qs from 'qs';
 import { ApiPaginationResult, ApiResult } from '../../types/api.js';
 import {
   AdminProductQueryParams,
+  AdminProductGetQueryParams,
   AdminProduct,
   AdminProductCreateRequest,
   AdminProductUpdateRequest,
@@ -61,7 +62,7 @@ export class AdminProductService extends BaseService {
    */
   async getById(
     id: number,
-    params?: { context?: 'view' | 'edit' },
+    params?: AdminProductGetQueryParams,
     options?: RequestOptions
   ): Promise<ApiResult<AdminProduct>> {
     const query = params
@@ -210,7 +211,7 @@ export class AdminProductService extends BaseService {
   async getVariation(
     productId: number,
     variationId: number,
-    params?: { context?: 'view' | 'edit' },
+    params?: AdminProductGetQueryParams,
     options?: RequestOptions
   ): Promise<ApiResult<AdminProductVariation>> {
     const query = params

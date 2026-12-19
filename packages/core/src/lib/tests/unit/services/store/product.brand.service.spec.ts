@@ -45,6 +45,17 @@ describe('ProductBrandService (store)', () => {
       expect(result.pagination?.total).toBe(3);
     });
 
+    it('sends the brand filters', async () => {
+      const { state, config, events, http } = makeTestDeps();
+      const svc = new ProductBrandService(state, config, events, http);
+      doGetMock.mockResolvedValueOnce({ data: [], headers: {} });
+
+      await svc.list({ search: 'acme', hide_empty: false, per_page: 5 });
+      expect(doGetMock.mock.calls[0][0]).toBe(
+        '/wp-json/wc/store/v1/products/brands?search=acme&hide_empty=false&per_page=5'
+      );
+    });
+
     it('returns error when list fails', async () => {
       const { state, config, events, http } = makeTestDeps();
       const svc = new ProductBrandService(state, config, events, http);

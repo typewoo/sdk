@@ -17,7 +17,11 @@ For every `(zodSchema, route, kind)` tuple registered in `schema-map.ts`:
    must be either registered in `schema-map.ts` or explicitly allowlisted in
    `route-allowlist.json`. Unmapped, non-allowlisted routes emit
    `route-missing-sdk` records (severity `error`).
-6. Writes `out/drift.json` and `out/drift.md`. Exits non-zero on any `error`
+6. Runs the parameter-coverage check: when a registered route has no schema
+   for its query or body, every parameter WC accepts there must be allowlisted
+   under `params` in `route-allowlist.json`. The rest emit
+   `param-missing-sdk` records (severity `error`).
+7. Writes `out/drift.json` and `out/drift.md`. Exits non-zero on any `error`
    severity row.
 
 The diff engine is surface-agnostic: admin (`wc/v3`), store (`wc/store/v1`),
@@ -143,6 +147,25 @@ modelled by the SDK. Each entry needs:
 `reason` and `addedAt` are required. Empty values throw at load time so the
 allowlist stays auditable instead of accumulating silent TODOs.
 
+The same file has a `params` list, for parameters of registered routes that
+the SDK deliberately has no schema for:
+
+```json
+{
+  "surface": "store",
+  "route": "/wc/store/v1/cart/apply-coupon",
+  "kind": "request",
+  "fields": ["code"],
+  "reason": "Sent by applyCoupon() from its argument.",
+  "addedAt": "2026-12-19"
+}
+```
+
+List only the fields you checked, so a parameter WC adds later is still
+reported. Prefer a registered schema: the field diff then covers types, enums
+and versions too. Batch bodies are skipped, because WC publishes the
+single-item arguments there.
+
 To seed (or refresh) the allowlist after adding a new WC version:
 
 ```bash
@@ -166,7 +189,7 @@ surface), pass `--no-coverage-check` to the `check` subcommand.
 | `diff.mjs`             | Pure diff engine + severity matrix.                               |
 | `report.mjs`           | JSON + Markdown writers.                                          |
 | `schema-map.ts`        | The registry — only manual seam.                                  |
-| `route-allowlist.json` | Upstream routes intentionally not modelled by the SDK.            |
+| `route-allowlist.json` | Upstream routes and params intentionally not modelled by the SDK. |
 | `field-versions.mjs`   | Checks `since` / `removedIn` against the snapshots.               |
 | `route-coverage.mjs`   | Allowlist loader + coverage diff (upstream→SDK direction).        |
 | `snapshots/wc-*.json`  | Committed upstream snapshots, one per WC version.                 |

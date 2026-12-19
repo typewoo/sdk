@@ -252,6 +252,22 @@ describe('AdminProductService', () => {
     });
   });
 
+  describe('image_size on a single product or variation', () => {
+    it('is sent by getById() and getVariation()', async () => {
+      const { state, config, events, http } = makeTestDeps();
+      const svc = new AdminProductService(state, config, events, http);
+      doGetMock.mockResolvedValue({ data: { id: 1 }, error: undefined });
+
+      await svc.getById(10, { image_size: 'thumbnail' });
+      await svc.getVariation(10, 20, { image_size: 'thumbnail' });
+
+      expect(doGetMock.mock.calls.map((c) => c[0])).toEqual([
+        '/wp-json/wc/v3/products/10?image_size=thumbnail',
+        '/wp-json/wc/v3/products/10/variations/20?image_size=thumbnail',
+      ]);
+    });
+  });
+
   describe('getVariation()', () => {
     it('calls GET /wc/v3/products/{productId}/variations/{variationId}', async () => {
       const { state, config, events, http } = makeTestDeps();

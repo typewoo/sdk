@@ -15,7 +15,7 @@ import { sortKeysDeep } from './normalise.mjs';
 
 const SEVERITY = {
   // [response, request, query]
-  'missing-in-sdk': { response: 'error', request: 'error', query: 'warn' },
+  'missing-in-sdk': { response: 'error', request: 'error', query: 'error' },
   'extra-in-sdk': { response: 'error', request: 'error', query: 'error' },
   'type-mismatch': { response: 'error', request: 'error', query: 'error' },
   'enum-drift': { response: 'error', request: 'error', query: 'error' },
