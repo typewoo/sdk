@@ -47,12 +47,11 @@ export const CartItemResponseSchema = z.looseObject({
         name: z.string(),
         value: z.string(),
         display: z.string(),
-        raw_key: z
-          .string()
-          .optional()
-          .describe(
-            'Machine-readable name for the metadata, set by the extension that added it. Never translated, so clients can match on it. WooCommerce 11.2+.'
-          ),
+        raw_key: z.string().optional().meta({
+          description:
+            'Machine-readable name for the metadata, set by the extension that added it. Never translated, so clients can match on it.',
+          since: '11.2',
+        }),
       })
     )
     .describe('Metadata related to the item'),

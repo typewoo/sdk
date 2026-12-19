@@ -54,16 +54,15 @@ export const AnalyticsCustomerSchema = z.looseObject({
   billing_phone: z
     .string()
     .optional()
-    .describe('Billing phone. WooCommerce 11.2+.'),
+    .meta({ description: 'Billing phone.', since: '11.2' }),
   shipping_phone: z
     .string()
     .optional()
-    .describe('Shipping phone. WooCommerce 11.2+.'),
-  role: z
-    .string()
-    .optional()
-    .describe(
-      'Role(s) of the user, comma-separated. Empty for guest customers. WooCommerce 11.2+.'
-    ),
+    .meta({ description: 'Shipping phone.', since: '11.2' }),
+  role: z.string().optional().meta({
+    description:
+      'Role(s) of the user, comma-separated. Empty for guest customers.',
+    since: '11.2',
+  }),
 });
 export type AnalyticsCustomer = z.infer<typeof AnalyticsCustomerSchema>;
