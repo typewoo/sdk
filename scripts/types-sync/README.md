@@ -63,6 +63,29 @@ single-item route of a collection, `/duplicate`, every `/batch` response.
 List them in `alsoAt: [route, …]` and each is checked against WC like the
 main `route`, with the same acknowledgements.
 
+## Declaring WooCommerce versions
+
+When a field doesn't exist in every version of the support window, say so in
+its Zod metadata and make it optional:
+
+```ts
+billing_phone: z
+  .string()
+  .optional()
+  .meta({ description: 'Billing phone.', since: '11.2' }),
+```
+
+- `since`: the first WooCommerce version that has the field.
+- `removedIn`: the first version that no longer has it.
+
+`check` compares both with the snapshots. A wrong version is reported as
+`version-mismatch` (error), and a field that comes or goes without declaring
+one as `version-undeclared` (warn). When a whole object is new, only the object
+needs the version, not the fields inside it.
+
+Keep `description` identical to WooCommerce's text. Versions of single enum
+values can't be declared this way, so mention those in the description.
+
 ## Acknowledging intentional differences
 
 WooCommerce is the source of truth, but its published schemas aren't always
@@ -144,6 +167,7 @@ surface), pass `--no-coverage-check` to the `check` subcommand.
 | `report.mjs`           | JSON + Markdown writers.                                          |
 | `schema-map.ts`        | The registry — only manual seam.                                  |
 | `route-allowlist.json` | Upstream routes intentionally not modelled by the SDK.            |
+| `field-versions.mjs`   | Checks `since` / `removedIn` against the snapshots.               |
 | `route-coverage.mjs`   | Allowlist loader + coverage diff (upstream→SDK direction).        |
 | `snapshots/wc-*.json`  | Committed upstream snapshots, one per WC version.                 |
 | `out/drift.{json,md}`  | Generated report (gitignored).                                    |

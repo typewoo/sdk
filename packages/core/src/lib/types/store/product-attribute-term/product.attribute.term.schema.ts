@@ -15,9 +15,11 @@ export const ProductAttributeTermResponseSchema = z.looseObject({
       value: z.string().optional(),
     })
     .optional()
-    .describe(
-      'Experimental swatch data for visual attribute terms; returned when requested with `__experimental_visual`. WooCommerce 11.1+.'
-    ),
+    .meta({
+      description:
+        'Experimental swatch data for visual attribute terms; returned when requested with `__experimental_visual`.',
+      since: '11.1',
+    }),
 });
 
 export type ProductAttributeTermResponse = z.infer<

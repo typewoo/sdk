@@ -440,6 +440,12 @@
     },
     {
       "surface": "admin",
+      "route": "/wc/v3/marketplace/subscriptions/auto-update",
+      "reason": "WooCommerce.com marketplace and extension subscriptions; wp-admin internal.",
+      "addedAt": "2026-12-19"
+    },
+    {
+      "surface": "admin",
       "route": "/wc/v3/marketplace/subscriptions/connect",
       "reason": "WooCommerce.com marketplace and extension subscriptions; wp-admin internal.",
       "addedAt": "2026-09-22"
