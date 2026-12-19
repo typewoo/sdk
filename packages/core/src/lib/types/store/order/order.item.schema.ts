@@ -1,0 +1,52 @@
+import { z } from 'zod';
+import { CartItemResponseSchema } from '../cart-item/cart.item.schema.js';
+
+/**
+ * Metadata entry of an order item. WooCommerce 11.2 replaced `name` and
+ * `display` with `key`, `display_key` and `display_value`, so which fields
+ * are present depends on the store's WooCommerce version.
+ */
+export const OrderItemDataResponseSchema = z.looseObject({
+  id: z
+    .number()
+    .nullable()
+    .optional()
+    .describe(
+      'Order item metadata ID. Null for an entry that no displayed metadata row backs, such as one an extension added. WooCommerce 11.2+.'
+    ),
+  key: z.string().optional().describe('Metadata key. WooCommerce 11.2+.'),
+  value: z.string().describe('Metadata value.'),
+  display_key: z
+    .string()
+    .optional()
+    .describe('Metadata key, formatted for display. WooCommerce 11.2+.'),
+  display_value: z
+    .string()
+    .optional()
+    .describe('Metadata value, formatted for display. WooCommerce 11.2+.'),
+  name: z
+    .string()
+    .optional()
+    .describe(
+      'Name of the metadata. Removed in WooCommerce 11.2; use `display_key` there.'
+    ),
+  display: z
+    .string()
+    .optional()
+    .describe(
+      'How the metadata value should be displayed to the user. Removed in WooCommerce 11.2; use `display_value` there.'
+    ),
+});
+
+export type OrderItemDataResponse = z.infer<typeof OrderItemDataResponseSchema>;
+
+/**
+ * Line item of an order: a cart item, except for the shape of `item_data`.
+ */
+export const OrderItemResponseSchema = CartItemResponseSchema.extend({
+  item_data: z
+    .array(OrderItemDataResponseSchema)
+    .describe('Metadata related to the item.'),
+});
+
+export type OrderItemResponse = z.infer<typeof OrderItemResponseSchema>;
