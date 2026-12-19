@@ -7,6 +7,11 @@ import { CartItemVariationResponseSchema } from './cart.item.variation.schema.js
 
 export const CartItemResponseSchema = z.looseObject({
   key: z.string().describe('Unique identifier for the item.'),
+  parent_item_key: z.string().nullable().optional().meta({
+    description:
+      'Key of the parent cart item, or null if this item is standalone.',
+    since: '11.3',
+  }),
   id: z.number().describe('The item product or variation ID.'),
   quantity: z.number().describe('Quantity of this item.'),
   type: z.string().describe('The item type.'),
@@ -47,6 +52,11 @@ export const CartItemResponseSchema = z.looseObject({
         name: z.string(),
         value: z.string(),
         display: z.string(),
+        raw_key: z.string().optional().meta({
+          description:
+            'Machine-readable name for the metadata, set by the extension that added it. Never translated, so clients can match on it.',
+          since: '11.2',
+        }),
       })
     )
     .describe('Metadata related to the item'),

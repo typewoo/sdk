@@ -175,6 +175,8 @@ export const AdminCouponSchema = z.object({
 
 Use the upstream type shown in `drift.md` to pick the right Zod type. See [Type Mapping](#type-mapping) below.
 
+If older versions in the support window don't have the field, make it optional and declare the version that added it: `.optional().meta({ description: '...', since: '11.2' })`. See [`version-mismatch`](#version-mismatch-version-undeclared).
+
 ### `extra-in-sdk`
 
 **Cause:** The SDK Zod schema contains a field that WC no longer exposes. The SDK is fabricating a field.
@@ -257,6 +259,21 @@ Short version: in most cases, the fix is adding the field to `knownNullable` in 
 **Severity:** Always `info`. Rarely requires action.
 
 **Fix:** If you want to resolve: add `.describe('...')` to the relevant Zod property. The description must be set at the Zod runtime level (not JSDoc — JSDoc is stripped before runtime and is invisible to the diff).
+
+### `version-mismatch`, `version-undeclared`
+
+**Cause:** A field isn't in every WooCommerce version of the support window. `version-mismatch` (error) means its `since` or `removedIn` contradicts the snapshots; `version-undeclared` (warn) means it declares neither.
+
+**Fix:** Set the version in `.meta()`, using the `presentIn` / `absentIn` lists in the report:
+
+```typescript
+// Added in 11.2
+billing_phone: z.string().optional().meta({ description: 'Billing phone.', since: '11.2' }),
+// Removed in 11.2
+name: z.string().optional().meta({ description: 'Name of the metadata.', removedIn: '11.2' }),
+```
+
+Keep `description` identical to WooCommerce's text. For a new object, declare the version on the object only. The version of a single enum value can't be declared this way; mention it in the description.
 
 ---
 

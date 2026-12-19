@@ -267,12 +267,37 @@ interface OrderResponse {
   coupons: OrderCouponResponse[];
   shipping_address: OrderShippingAddress;
   billing_address: OrderBillingAddress;
-  items: CartItemResponse[];
+  items: OrderItemResponse[];
   needs_payment: boolean;
   needs_shipping: boolean;
   totals: OrderTotalResponse;
   errors: ErrorResponse[];
   payment_requirements: string[];
+}
+```
+
+### OrderItemResponse
+
+The same fields as `CartItemResponse`, without `parent_item_key` and with a
+different `item_data`. WooCommerce 11.2 changed the shape of `item_data`, so the
+fields you get depend on the store's version.
+
+```typescript
+interface OrderItemResponse
+  extends Omit<CartItemResponse, 'item_data' | 'parent_item_key'> {
+  item_data: OrderItemDataResponse[];
+}
+
+interface OrderItemDataResponse {
+  value: string;
+  // WooCommerce 11.2+
+  id?: number | null;
+  key?: string;
+  display_key?: string;
+  display_value?: string;
+  // Before WooCommerce 11.2
+  name?: string;
+  display?: string;
 }
 ```
 

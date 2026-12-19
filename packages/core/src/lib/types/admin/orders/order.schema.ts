@@ -183,7 +183,7 @@ export const AdminOrderRefundSchema = z.looseObject({
   total_tax: z
     .string()
     .optional()
-    .describe('Refund total tax. WooCommerce 11.1+.'),
+    .meta({ description: 'Refund total tax.', since: '11.1' }),
 });
 
 export type AdminOrderRefund = z.infer<typeof AdminOrderRefundSchema>;

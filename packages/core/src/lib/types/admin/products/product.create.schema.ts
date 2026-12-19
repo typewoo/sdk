@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { productCustomsFields } from './customs.fields.js';
 import { AdminMetaDataInputSchema } from '../meta-data.schema.js';
 import { AdminProductImage, AdminProductDimensions } from './product.js';
 import {
@@ -193,6 +194,7 @@ export const AdminProductCreateRequestSchema = z.looseObject({
     .optional()
     .describe('The date the product was created, as GMT.'),
   global_unique_id: z.string().optional().describe('GTIN, UPC, EAN or ISBN.'),
+  ...productCustomsFields,
   post_password: z.string().optional().describe('Post password.'),
 });
 

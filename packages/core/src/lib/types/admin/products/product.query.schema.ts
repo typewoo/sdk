@@ -4,13 +4,11 @@ import { z } from 'zod';
  * Product query parameters for listing
  */
 export const AdminProductQueryParamsSchema = z.looseObject({
-  image_size: z
-    .string()
-    .default('full')
-    .optional()
-    .describe(
-      'Registered image size to return for product images (falls back to full). WooCommerce 11.1+.'
-    ),
+  image_size: z.string().default('full').optional().meta({
+    description:
+      'Registered image size to return for product images (falls back to full).',
+    since: '11.1',
+  }),
   context: z
     .enum(['view', 'edit'])
     .default('view')

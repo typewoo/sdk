@@ -51,5 +51,18 @@ export const AnalyticsCustomerSchema = z.looseObject({
   total_spend: z.number().describe('Total spend.'),
   avg_order_value: z.number().describe('Avg order value.'),
   email: z.string().optional().describe('Email address.'),
+  billing_phone: z
+    .string()
+    .optional()
+    .meta({ description: 'Billing phone.', since: '11.2' }),
+  shipping_phone: z
+    .string()
+    .optional()
+    .meta({ description: 'Shipping phone.', since: '11.2' }),
+  role: z.string().optional().meta({
+    description:
+      'Role(s) of the user, comma-separated. Empty for guest customers.',
+    since: '11.2',
+  }),
 });
 export type AnalyticsCustomer = z.infer<typeof AnalyticsCustomerSchema>;

@@ -133,6 +133,11 @@ export const AnalyticsProductsStatsQueryParamsSchema =
       .array(z.number())
       .optional()
       .describe('Limit result to items with specified product ids.'),
+    search: z.array(z.string()).optional().meta({
+      description:
+        'Limit result to products whose name or SKU matches any of the given terms.',
+      since: '11.2',
+    }),
     segmentby: z
       .enum(['category', 'product', 'variation'])
       .optional()
@@ -186,6 +191,11 @@ export const AnalyticsProductsListQueryParamsSchema =
       .array(z.number())
       .optional()
       .describe('Limit result to items with specified product ids.'),
+    search: z.array(z.string()).optional().meta({
+      description:
+        'Limit result to products whose name or SKU matches any of the given terms.',
+      since: '11.2',
+    }),
   });
 export type AnalyticsProductsListQueryParams = z.input<
   typeof AnalyticsProductsListQueryParamsSchema
