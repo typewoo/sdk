@@ -1,3 +1,24 @@
+## 4.1.0 (2026-12-19)
+
+### 🚀 Features
+
+- **core:** support the WooCommerce 11.2 types ([12d3e3c](https://github.com/typewoo/sdk/commit/12d3e3c))
+- **core:** support the WooCommerce 11.3 types ([2e9cca1](https://github.com/typewoo/sdk/commit/2e9cca1))
+- **types-sync:** declare and check WooCommerce field versions ([b47df8c](https://github.com/typewoo/sdk/commit/b47df8c))
+
+### 🩹 Fixes
+
+- **types-sync:** write the full --json report before exiting ([fcb1203](https://github.com/typewoo/sdk/commit/fcb1203))
+
+### 🧹 Chores
+
+- **types-sync:** add WooCommerce 11.2.0 to support window ([6b640c7](https://github.com/typewoo/sdk/commit/6b640c7))
+- **types-sync:** add WooCommerce 11.2.1 to support window ([6c63832](https://github.com/typewoo/sdk/commit/6c63832))
+- **types-sync:** add WooCommerce 11.2.2 to support window ([3ff314d](https://github.com/typewoo/sdk/commit/3ff314d))
+- **types-sync:** add WooCommerce 11.3.0 to support window ([d97f689](https://github.com/typewoo/sdk/commit/d97f689))
+- **types-sync:** add WooCommerce 11.3.1 to support window ([0764d4e](https://github.com/typewoo/sdk/commit/0764d4e))
+- **types-sync:** add WooCommerce 11.3.2 to support window ([c4138ea](https://github.com/typewoo/sdk/commit/c4138ea))
+
 ## 4.0.2 (2026-11-25)
 
 ### 🩹 Fixes
