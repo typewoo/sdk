@@ -134,6 +134,10 @@ export const AnalyticsVariationsStatsQueryParamsSchema =
       .describe(
         'Indicates whether all the conditions should be true for the resulting set, or if any one of them is sufficient. Match affects the following parameters: status_is, status_is_not, product_includes, product_excludes, coupon_includes, coupon_excludes, customer, categories'
       ),
+    products: z.array(z.number()).optional().meta({
+      description: 'Limit result to items with specified product ids.',
+      since: '11.4',
+    }),
     variations: z
       .array(z.number())
       .optional()

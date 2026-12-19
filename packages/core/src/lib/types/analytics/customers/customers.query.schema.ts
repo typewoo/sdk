@@ -292,9 +292,21 @@ export const AnalyticsCustomersListQueryParamsSchema =
       .optional()
       .describe('Limit result to exclude items with specified customer ids.'),
     filter_empty: z
-      .array(z.enum(['city', 'country', 'email', 'name', 'postcode', 'state']))
+      .array(
+        z.enum([
+          'city',
+          'country',
+          'email',
+          'name',
+          'postcode',
+          'state',
+          'username',
+        ])
+      )
       .optional()
-      .describe('Filter out results where any of the passed fields are empty'),
+      .describe(
+        'Filter out results where any of the passed fields are empty. `username` needs WooCommerce 11.4+.'
+      ),
     last_active_after: z
       .string()
       .optional()

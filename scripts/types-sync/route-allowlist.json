@@ -356,13 +356,13 @@
     },
     {
       "surface": "analytics",
-      "route": "/wc-analytics/reports/(?P<type>[a-z]+)/export",
+      "route": "/wc-analytics/reports/(?P<type>[a-z-]+)/export",
       "reason": "Async report export trigger — not in SDK scope",
       "addedAt": "2026-05-09"
     },
     {
       "surface": "analytics",
-      "route": "/wc-analytics/reports/(?P<type>[a-z]+)/export/(?P<export_id>[a-z0-9]+)/status",
+      "route": "/wc-analytics/reports/(?P<type>[a-z-]+)/export/(?P<export_id>[a-z0-9]+)/status",
       "reason": "Async report export status polling — not in SDK scope",
       "addedAt": "2026-05-09"
     },
@@ -557,6 +557,42 @@
       "route": "/wc-analytics/imports/retry-failed",
       "reason": "Analytics import maintenance for wp-admin; not a reporting API.",
       "addedAt": "2026-09-22"
+    },
+    {
+      "surface": "admin",
+      "route": "/wc/v3/agent-readiness",
+      "reason": "AI agent readiness check (WooCommerce 11.4+); backs wp-admin settings pages.",
+      "addedAt": "2026-12-19"
+    },
+    {
+      "surface": "admin",
+      "route": "/wc/v3/agent-readiness/daily-checks",
+      "reason": "AI agent readiness check (WooCommerce 11.4+); backs wp-admin settings pages.",
+      "addedAt": "2026-12-19"
+    },
+    {
+      "surface": "admin",
+      "route": "/wc/v3/agent-readiness/scan",
+      "reason": "AI agent readiness check (WooCommerce 11.4+); backs wp-admin settings pages.",
+      "addedAt": "2026-12-19"
+    },
+    {
+      "surface": "admin",
+      "route": "/wc/v3/agent-readiness/support-report",
+      "reason": "AI agent readiness check (WooCommerce 11.4+); backs wp-admin settings pages.",
+      "addedAt": "2026-12-19"
+    },
+    {
+      "surface": "admin",
+      "route": "/wc/v3/agent-readiness/ucp",
+      "reason": "AI agent readiness check (WooCommerce 11.4+); backs wp-admin settings pages.",
+      "addedAt": "2026-12-19"
+    },
+    {
+      "surface": "admin",
+      "route": "/wc/v3/agent-readiness/view",
+      "reason": "AI agent readiness check (WooCommerce 11.4+); backs wp-admin settings pages.",
+      "addedAt": "2026-12-19"
     }
   ]
 }

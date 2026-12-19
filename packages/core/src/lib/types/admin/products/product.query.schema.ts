@@ -233,6 +233,7 @@ export const AdminProductQueryParamsSchema = z.looseObject({
       z.enum([
         'description',
         'global_unique_id',
+        'mpn',
         'name',
         'short_description',
         'sku',
@@ -241,7 +242,7 @@ export const AdminProductQueryParamsSchema = z.looseObject({
     .default([])
     .optional()
     .describe(
-      'Limit search to specific fields when used with search parameter. Available fields: name, sku, global_unique_id, description, short_description. This argument takes precedence over all other search parameters.'
+      'Limit search to specific fields when used with search parameter. Available fields: name, sku, global_unique_id, mpn, description, short_description. `mpn` needs WooCommerce 11.4+. This argument takes precedence over all other search parameters.'
     ),
   search_name_or_sku: z
     .string()
@@ -255,6 +256,16 @@ export const AdminProductQueryParamsSchema = z.looseObject({
     .describe(
       "Limit results to those with a SKU that partial matches a string. This argument takes precedence over 'sku'."
     ),
+  mpn: z.string().optional().meta({
+    description:
+      'Limit result set to products with specific MPN(s). Use commas to separate.',
+    since: '11.4',
+  }),
+  search_mpn: z.string().optional().meta({
+    description:
+      "Limit results to those with an MPN that partially matches a string. This argument takes precedence over 'mpn'.",
+    since: '11.4',
+  }),
   virtual: z
     .boolean()
     .optional()
