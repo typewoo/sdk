@@ -2,7 +2,10 @@ import { BaseService } from '../base.service.js';
 import { extractPagination } from '../../utilities/common.js';
 import * as qs from 'qs';
 import { ApiPaginationResult, ApiResult } from '../../types/api.js';
-import { Paginated, ProductBrandResponse } from '../../types/index.js';
+import {
+  ProductBrandRequest,
+  ProductBrandResponse,
+} from '../../types/index.js';
 import { RequestOptions } from '../../types/request.js';
 import { PaginatedRequest } from '../../extensions/paginated-request.js';
 
@@ -17,11 +20,11 @@ export class ProductBrandService extends BaseService {
    * @returns
    */
   list(
-    params?: Paginated,
+    params?: ProductBrandRequest,
     options?: RequestOptions
-  ): PaginatedRequest<ProductBrandResponse[], Paginated> {
+  ): PaginatedRequest<ProductBrandResponse[], ProductBrandRequest> {
     const request = async (
-      pageParams?: Paginated
+      pageParams?: ProductBrandRequest
     ): Promise<ApiPaginationResult<ProductBrandResponse[]>> => {
       const query = qs.stringify(pageParams);
       const url = `/${this.endpoint}?${query}`;

@@ -277,6 +277,29 @@ export type AdminProductQueryParams = z.infer<
 >;
 
 /**
+ * Query params for a single product or variation:
+ * GET /products/{id} and GET /products/{product_id}/variations/{id}.
+ */
+export const AdminProductGetQueryParamsSchema = z.looseObject({
+  context: z
+    .enum(['view', 'edit'])
+    .default('view')
+    .optional()
+    .describe(
+      'Scope under which the request is made; determines fields present in response.'
+    ),
+  image_size: z.string().default('full').optional().meta({
+    description:
+      'Image size to return. Accepts any registered WordPress image size.',
+    since: '11.1',
+  }),
+});
+
+export type AdminProductGetQueryParams = z.input<
+  typeof AdminProductGetQueryParamsSchema
+>;
+
+/**
  * Query params for listing product custom-field names
  * Endpoint: wp-json/wc/v3/products/custom-fields/names
  */
