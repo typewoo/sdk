@@ -194,6 +194,10 @@ export const AdminProductCreateRequestSchema = z.looseObject({
     .optional()
     .describe('The date the product was created, as GMT.'),
   global_unique_id: z.string().optional().describe('GTIN, UPC, EAN or ISBN.'),
+  mpn: z
+    .string()
+    .optional()
+    .meta({ description: 'Manufacturer part number.', since: '11.4' }),
   ...productCustomsFields,
   post_password: z.string().optional().describe('Post password.'),
 });

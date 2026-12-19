@@ -201,13 +201,24 @@ function nodeType(node) {
   return coerceType(node?.type);
 }
 
+/**
+ * Drop `null` from an enum. WC lists it next to the string values of a
+ * nullable field; the field's `nullable` flag already says so, and turning it
+ * into a string would add a bogus "null" value.
+ */
+function withoutNull(values) {
+  return values?.filter((v) => v !== null);
+}
+
 function describeNode(node, requiredSet, fieldName, requiredDeclared = true) {
   const collapsed = unwrapOneOfNull(node) ?? node;
   const coerced = nodeType(collapsed);
   const { type, types, nullable: typeNullable, format: aliasFormat } = coerced;
   const nullable = typeNullable || collapsed._nullable === true;
 
-  const rawEnum = Array.isArray(collapsed.enum) ? collapsed.enum : coerced.enum;
+  const rawEnum = withoutNull(
+    Array.isArray(collapsed.enum) ? collapsed.enum : coerced.enum
+  );
   const enumValues = rawEnum
     ? [...new Set([...rawEnum].map(String))].sort()
     : undefined;
@@ -231,9 +242,9 @@ function describeNode(node, requiredSet, fieldName, requiredDeclared = true) {
   if (effectiveType === 'array') {
     if (collapsed.items && typeof collapsed.items === 'object') {
       const inner = nodeType(collapsed.items);
-      const rawItemEnum = Array.isArray(collapsed.items.enum)
-        ? collapsed.items.enum
-        : inner.enum;
+      const rawItemEnum = withoutNull(
+        Array.isArray(collapsed.items.enum) ? collapsed.items.enum : inner.enum
+      );
       const itemEnum =
         rawItemEnum?.length > 0
           ? [...new Set([...rawItemEnum].map(String))].sort()

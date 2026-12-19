@@ -163,6 +163,10 @@ export const AdminProductSchema = z.looseObject({
     .describe('Product short description.'),
   sku: z.string().optional().describe('Stock Keeping Unit.'),
   global_unique_id: z.string().optional().describe('GTIN, UPC, EAN or ISBN.'),
+  mpn: z
+    .string()
+    .optional()
+    .meta({ description: 'Manufacturer part number.', since: '11.4' }),
   ...productCustomsFields,
   price: z.string().describe('Current product price.'),
   regular_price: z.string().optional().describe('Product regular price.'),
@@ -375,6 +379,10 @@ export const AdminProductVariationSchema = z.looseObject({
   permalink: z.string().describe('Variation URL.'),
   sku: z.string().optional().describe('Stock Keeping Unit.'),
   global_unique_id: z.string().optional().describe('GTIN, UPC, EAN or ISBN.'),
+  mpn: z
+    .string()
+    .optional()
+    .meta({ description: 'Manufacturer part number.', since: '11.4' }),
   ...variationCustomsFields,
   price: z.string().describe('Current variation price.'),
   regular_price: z.string().optional().describe('Variation regular price.'),

@@ -60,6 +60,10 @@ export const AdminProductDuplicateResponseSchema = z.looseObject({
     .describe('Product short description.'),
   sku: z.string().optional().describe('Stock Keeping Unit.'),
   global_unique_id: z.string().optional().describe('GTIN, UPC, EAN or ISBN.'),
+  mpn: z
+    .string()
+    .optional()
+    .meta({ description: 'Manufacturer part number.', since: '11.4' }),
   price: z.string().optional().describe('Current product price.'),
   regular_price: z.string().optional().describe('Product regular price.'),
   sale_price: z.string().optional().describe('Product sale price.'),

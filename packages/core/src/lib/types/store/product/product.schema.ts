@@ -18,6 +18,11 @@ export const ProductResponseSchema = z.looseObject({
     .describe('Product variation attributes, if applicable.'),
   permalink: z.string().describe('Product URL.'),
   sku: z.string().optional().describe('Unique identifier.'),
+  global_unique_id: z.string().optional().meta({
+    description:
+      'GTIN, UPC, EAN or ISBN, as entered for the product or variation. Empty when none is set.',
+    since: '11.4',
+  }),
   short_description: z
     .string()
     .optional()

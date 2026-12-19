@@ -24,6 +24,36 @@ const DatabaseTableSchema = z.object({
   engine: z.string(),
 });
 
+/** The loaded copy of Action Scheduler (WooCommerce 11.4+). */
+const ActionSchedulerSchema = z.object({
+  loaded_version: z
+    .string()
+    .nullable()
+    .describe('Version of the loaded copy, or null when none is loaded.'),
+  registered_version: z
+    .string()
+    .nullable()
+    .describe(
+      'Newest version installed, which may differ from the loaded one.'
+    ),
+  source_type: z
+    .enum(['woocommerce', 'plugin', 'mu-plugin', 'theme', 'other'])
+    .nullable()
+    .describe(
+      'What loads the copy: woocommerce, plugin, mu-plugin, theme or other.'
+    ),
+  source_name: z
+    .string()
+    .nullable()
+    .describe(
+      'Name of the plugin or theme that loads the copy. Empty when unknown.'
+    ),
+  source_path: z.string().nullable().describe('Directory of the loaded copy.'),
+  is_risky: z
+    .boolean()
+    .describe('Does the loaded copy lack features WooCommerce relies on?'),
+});
+
 export const AdminSystemStatusSchema = z.looseObject({
   environment: z
     .object({
@@ -31,6 +61,11 @@ export const AdminSystemStatusSchema = z.looseObject({
       site_url: z.string().describe('Site URL.'),
       store_id: z.string().optional().describe('WooCommerce Store Identifier.'),
       version: z.string().describe('WooCommerce version.'),
+      action_scheduler: ActionSchedulerSchema.optional().meta({
+        description:
+          'The Action Scheduler copy that is loaded. It can be older than the newest copy installed.',
+        since: '11.4',
+      }),
       log_directory: z.string().describe('Log directory.'),
       log_directory_writable: z
         .boolean()
@@ -245,6 +280,14 @@ export const AdminSystemStatusSchema = z.looseObject({
         .string()
         .optional()
         .meta({ description: 'Store base state.', since: '11.3' }),
+      store_base_postcode: z
+        .string()
+        .optional()
+        .meta({ description: 'Store base postcode.', since: '11.4' }),
+      store_base_city: z
+        .string()
+        .optional()
+        .meta({ description: 'Store base city.', since: '11.4' }),
       default_customer_location: z
         .string()
         .optional()

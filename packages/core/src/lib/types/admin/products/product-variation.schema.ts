@@ -37,6 +37,10 @@ const variationWritableFields = {
   description: z.string().optional().describe('Variation description.'),
   sku: z.string().optional().describe('Stock Keeping Unit.'),
   global_unique_id: z.string().optional().describe('GTIN, UPC, EAN or ISBN.'),
+  mpn: z
+    .string()
+    .optional()
+    .meta({ description: 'Manufacturer part number.', since: '11.4' }),
   ...variationCustomsFields,
   regular_price: z.string().optional().describe('Variation regular price.'),
   sale_price: z.string().optional().describe('Variation sale price.'),
@@ -337,6 +341,11 @@ export const AdminProductVariationQueryParamsSchema = z.looseObject({
     .describe(
       'Limit result set to products with specific SKU(s). Use commas to separate.'
     ),
+  mpn: z.string().optional().meta({
+    description:
+      'Limit result set to product variations with specified MPN(s). Use commas to separate.',
+    since: '11.4',
+  }),
   on_sale: z
     .boolean()
     .optional()
