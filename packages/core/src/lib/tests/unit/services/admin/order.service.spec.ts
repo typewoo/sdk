@@ -14,6 +14,7 @@ vi.mock('../../../../utilities/common.js', () => ({
 }));
 
 import { doGet, doPost, doPut, doDelete } from '../../../../http/http.js';
+import { extractPagination } from '../../../../utilities/common.js';
 import { AdminOrderService } from '../../../../services/admin/order.service.js';
 
 const doGetMock = vi.mocked(doGet);
@@ -190,6 +191,35 @@ describe('AdminOrderService', () => {
         '/wp-json/wc/v3/orders/100/notes'
       );
       expect(result.data).toBeDefined();
+    });
+
+    it('sends no paging by default, so every note is returned', async () => {
+      const { state, config, events, http } = makeTestDeps();
+      const svc = new AdminOrderService(state, config, events, http);
+      doGetMock.mockResolvedValueOnce({ data: [], headers: {} });
+
+      await svc.listNotes(100);
+      expect(doGetMock.mock.calls[0][0]).toBe(
+        '/wp-json/wc/v3/orders/100/notes'
+      );
+    });
+
+    it('sends the paging params and returns the pagination', async () => {
+      const { state, config, events, http } = makeTestDeps();
+      const svc = new AdminOrderService(state, config, events, http);
+      const headers = { 'x-wp-total': '50' };
+      doGetMock.mockResolvedValueOnce({ data: [], headers });
+
+      const result = await svc.listNotes(100, {
+        type: 'customer',
+        page: 2,
+        per_page: 10,
+      });
+      expect(doGetMock.mock.calls[0][0]).toBe(
+        '/wp-json/wc/v3/orders/100/notes?type=customer&page=2&per_page=10'
+      );
+      expect(vi.mocked(extractPagination)).toHaveBeenCalledWith(headers);
+      expect(result.pagination.total).toBe(50);
     });
   });
 
