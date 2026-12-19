@@ -73,6 +73,7 @@ services:
     volumes:
       - wp_data:/var/www/html
       - ./scripts:/scripts
+      - ./php/wp-cli.ini:/usr/local/etc/php/conf.d/zz-wp-cli.ini:ro
       # Mount plugin implementation for wpcli
       - ../../plugins/typewoo:/var/www/html/wp-content/plugins/typewoo:ro
     entrypoint: ['bash', '/scripts/wp-entry.sh']

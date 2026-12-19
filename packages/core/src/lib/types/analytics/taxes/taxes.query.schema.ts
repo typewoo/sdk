@@ -163,11 +163,14 @@ export const AnalyticsTaxesListQueryParamsSchema =
         'shipping_tax',
         'tax_code',
         'tax_rate_id',
+        'taxable_amount',
         'total_tax',
       ])
       .default('tax_rate_id')
       .optional()
-      .describe('Sort collection by object attribute.'),
+      .describe(
+        'Sort collection by object attribute. `taxable_amount` needs WooCommerce 11.2+.'
+      ),
   });
 export type AnalyticsTaxesListQueryParams = z.input<
   typeof AnalyticsTaxesListQueryParamsSchema
