@@ -325,6 +325,8 @@ exports[`Public API surface > exports the expected named symbols 1`] = `
   "ImageResponseSchema",
   "OrderBillingResponseSchema",
   "OrderCouponResponseSchema",
+  "OrderItemDataResponseSchema",
+  "OrderItemResponseSchema",
   "OrderQueryParamsSchema",
   "OrderRequestSchema",
   "OrderResponseSchema",
