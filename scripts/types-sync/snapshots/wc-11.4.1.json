@@ -68741,7 +68741,6 @@
               "description": "What loads the copy: woocommerce, plugin, mu-plugin, theme or other.",
               "enum": [
                 "mu-plugin",
-                "null",
                 "other",
                 "plugin",
                 "theme",

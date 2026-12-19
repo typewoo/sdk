@@ -213,6 +213,23 @@ describe('normaliseJsonSchema – enum', () => {
     expect(fields['status'].enum).toEqual(['a', 'b']);
   });
 
+  it('leaves null out of a nullable enum', () => {
+    const schema = {
+      type: 'object',
+      properties: {
+        source: { type: ['string', 'null'], enum: ['plugin', 'theme', null] },
+        sources: {
+          type: 'array',
+          items: { type: ['string', 'null'], enum: ['plugin', null] },
+        },
+      },
+    };
+    const { fields } = normaliseJsonSchema(schema);
+    expect(fields['source'].enum).toEqual(['plugin', 'theme']);
+    expect(fields['source'].nullable).toBe(true);
+    expect(fields['sources'].items.enum).toEqual(['plugin']);
+  });
+
   it('reclassifies number type with all-string enum entries as type:string', () => {
     // WC inconsistency: `{type:"number", enum:["currency","number"]}`
     const schema = {
