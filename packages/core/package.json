@@ -30,6 +30,9 @@
     "dist",
     "!**/*.tsbuildinfo"
   ],
+  "scripts": {
+    "prepack": "rimraf dist && tsc --build tsconfig.lib.json"
+  },
   "nx": {
     "name": "core"
   },
