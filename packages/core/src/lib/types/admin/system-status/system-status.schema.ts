@@ -193,6 +193,62 @@ export const AdminSystemStatusSchema = z.looseObject({
         .array(z.string())
         .optional()
         .describe('Enabled features.'),
+      taxes_enabled: z.boolean().optional().meta({
+        description: 'Are tax rates and calculations enabled?',
+        since: '11.3',
+      }),
+      prices_include_tax: z.boolean().optional().meta({
+        description: 'Are prices treated as including tax?',
+        since: '11.3',
+      }),
+      tax_based_on: z.string().optional().meta({
+        description: 'Address type used to calculate tax.',
+        since: '11.3',
+      }),
+      shipping_tax_class: z
+        .string()
+        .optional()
+        .meta({ description: 'Tax class used for shipping.', since: '11.3' }),
+      tax_round_at_subtotal: z.boolean().optional().meta({
+        description: 'Is tax rounded at subtotal level?',
+        since: '11.3',
+      }),
+      additional_tax_classes: z
+        .array(z.string())
+        .optional()
+        .meta({ description: 'Additional tax classes.', since: '11.3' }),
+      tax_display_shop: z.string().optional().meta({
+        description: 'How prices are displayed in the shop.',
+        since: '11.3',
+      }),
+      tax_display_cart: z.string().optional().meta({
+        description: 'How prices are displayed during cart and checkout.',
+        since: '11.3',
+      }),
+      price_display_suffix: z
+        .string()
+        .optional()
+        .meta({ description: 'Price display suffix.', since: '11.3' }),
+      tax_total_display: z
+        .string()
+        .optional()
+        .meta({ description: 'How tax totals are displayed.', since: '11.3' }),
+      tax_rate_count: z.number().optional().meta({
+        description: 'Number of configured tax rates.',
+        since: '11.3',
+      }),
+      store_base_country: z
+        .string()
+        .optional()
+        .meta({ description: 'Store base country.', since: '11.3' }),
+      store_base_state: z
+        .string()
+        .optional()
+        .meta({ description: 'Store base state.', since: '11.3' }),
+      default_customer_location: z
+        .string()
+        .optional()
+        .meta({ description: 'Default customer location.', since: '11.3' }),
     })
     .describe('Settings.'),
   security: z

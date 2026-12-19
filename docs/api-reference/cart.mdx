@@ -347,6 +347,7 @@ interface CartErrorResponse {
 ```typescript
 interface CartItemResponse {
   key: string;
+  parent_item_key?: string | null; // WooCommerce 11.3+
   id: number;
   quantity: number;
   type: string;

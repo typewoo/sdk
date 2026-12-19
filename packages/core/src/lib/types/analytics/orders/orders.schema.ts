@@ -110,6 +110,10 @@ export const AnalyticsOrderSchema = z.looseObject({
   net_total: z.number().describe('Net total revenue.'),
   num_items_sold: z.number().describe('Number of items sold.'),
   customer_type: z.string().optional().describe('Returning or new customer.'),
+  payment_method: z.string().optional().meta({
+    description: 'Payment gateway ID the order was paid with.',
+    since: '11.3',
+  }),
   total_formatted: z
     .string()
     .optional()
