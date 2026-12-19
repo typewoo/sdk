@@ -77,7 +77,7 @@ export const AnalyticsTaxSchema = z.looseObject({
   taxable_amount: z
     .number()
     .optional()
-    .describe('Taxable amount. WooCommerce 11.2+.'),
+    .meta({ description: 'Taxable amount.', since: '11.2' }),
   orders_count: z.number().describe('Number of orders.'),
 });
 export type AnalyticsTax = z.infer<typeof AnalyticsTaxSchema>;

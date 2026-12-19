@@ -40,6 +40,7 @@ import { createJiti } from 'jiti';
 import { captureUpstream } from './capture-upstream.mjs';
 import { introspectZodSchema } from './introspect-zod.mjs';
 import { diffPair, summarise } from './diff.mjs';
+import { checkFieldVersions } from './field-versions.mjs';
 import { writeJson, writeMarkdown, assignDriftIds } from './report.mjs';
 import { sortKeysDeep } from './normalise.mjs';
 import { buildSdkSourceIndex } from './sdk-source-index.mjs';
@@ -191,6 +192,41 @@ function loadSupportWindow() {
   }
 }
 
+/** The snapshot's schema for a registry entry, or null if WC publishes none. */
+function upstreamSchemaFor(entry, snapshot) {
+  const upstreamRoute = snapshot.surfaces?.[entry.surface]?.[entry.route];
+  if (!upstreamRoute) return null;
+  if (entry.kind === 'response') return upstreamRoute.response ?? null;
+  if (entry.kind === 'query') {
+    return upstreamRoute.query?.[entry.method ?? 'GET'] ?? null;
+  }
+  if (entry.kind !== 'request') return null;
+  // Explicit method — look up only that method; no fallback so we don't
+  // silently compare a POST schema against a PUT/PATCH schema.
+  if (entry.method) return upstreamRoute.request?.[entry.method] ?? null;
+  // No method specified — try POST, then PUT, then PATCH.
+  return (
+    upstreamRoute.request?.POST ??
+    upstreamRoute.request?.PUT ??
+    upstreamRoute.request?.PATCH ??
+    null
+  );
+}
+
+/** Check the WC versions an entry's fields declare against every snapshot. */
+function checkEntryFieldVersions(entry, snapshots) {
+  let sdkFields;
+  try {
+    sdkFields = introspectZodSchema(entry.zod, entry.kind).fields;
+  } catch {
+    return []; // Already reported as zod-introspection-failed.
+  }
+  const upstreamByVersion = new Map(
+    [...snapshots].map(([v, snap]) => [v, upstreamSchemaFor(entry, snap)])
+  );
+  return checkFieldVersions({ entry, sdkFields, upstreamByVersion });
+}
+
 /**
  * Diff one registry entry against one snapshot. Returns the drift records.
  * Pure function — does not mutate inputs. Used by both single-version and
@@ -213,25 +249,7 @@ function diffEntryAgainstSnapshot(entry, snapshot, options) {
     return drifts;
   }
 
-  let upstream = null;
-  if (entry.kind === 'response') {
-    upstream = upstreamRoute.response;
-  } else if (entry.kind === 'request') {
-    if (entry.method) {
-      // Explicit method — look up only that method; no fallback so we don't
-      // silently compare a POST schema against a PUT/PATCH schema.
-      upstream = upstreamRoute.request?.[entry.method] ?? null;
-    } else {
-      // No method specified — try POST, then PUT, then PATCH.
-      upstream =
-        upstreamRoute.request?.POST ??
-        upstreamRoute.request?.PUT ??
-        upstreamRoute.request?.PATCH ??
-        null;
-    }
-  } else if (entry.kind === 'query') {
-    upstream = upstreamRoute.query?.[entry.method ?? 'GET'] ?? null;
-  }
+  const upstream = upstreamSchemaFor(entry, snapshot);
 
   if (!upstream) {
     // A registry entry can acknowledge that WC publishes no schema for this
@@ -336,6 +354,7 @@ async function runCheck(args) {
         registryEntry: entry,
       });
       drifts.push(...reconciled);
+      drifts.push(...checkEntryFieldVersions(entry, snapshots));
     }
   } else {
     // Single-version path — preserves the original behaviour byte-for-byte

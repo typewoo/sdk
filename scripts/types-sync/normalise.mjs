@@ -104,6 +104,8 @@ function unwrapOneOfNull(node) {
           merged.default = node.default;
         }
         if (node.readonly === true) merged.readonly = true;
+        merged.since ??= node.since;
+        merged.removedIn ??= node.removedIn;
         return merged;
       }
     }
@@ -284,6 +286,10 @@ function describeNode(node, requiredSet, fieldName, requiredDeclared = true) {
     items,
     default: defaultValue,
     description,
+    // WooCommerce versions set with Zod's `.meta({ since, removedIn })`; see
+    // field-versions.mjs.
+    since: collapsed.since,
+    removedIn: collapsed.removedIn,
     additionalProperties:
       effectiveType === 'object'
         ? isAdditionalPropertiesOpen(collapsed)
