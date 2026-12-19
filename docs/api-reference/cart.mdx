@@ -347,6 +347,7 @@ interface CartErrorResponse {
 ```typescript
 interface CartItemResponse {
   key: string;
+  parent_item_key?: string | null; // WooCommerce 11.3+
   id: number;
   quantity: number;
   type: string;
@@ -367,7 +368,12 @@ interface CartItemResponse {
   permalink: string;
   images: ImageResponse[];
   variation: CartItemVariationResponse[];
-  item_data: unknown[];
+  item_data: {
+    name: string;
+    value: string;
+    display: string;
+    raw_key?: string; // WooCommerce 11.2+
+  }[];
   prices: CartItemPriceResponse;
   totals: CartItemTotalResponse;
   catalog_visibility: string;

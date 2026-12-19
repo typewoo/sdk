@@ -40,6 +40,7 @@ schemaRegistry.add(OrderRequestSchema, {
 
 export * from './order.billing.schema.js';
 export * from './order.coupon.schema.js';
+export * from './order.item.schema.js';
 export * from './order.query.schema.js';
 export * from './order.schema.js';
 export * from './order.shipping.schema.js';

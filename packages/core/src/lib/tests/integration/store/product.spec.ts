@@ -10,8 +10,13 @@ let firstProductId = 0;
 beforeAll(async () => {
   sdk = createTypewoo({ baseUrl: getWpUrl() });
 
-  // Fetch a product to use in single-product tests
-  const result = await sdk.store.products.list({ per_page: 1 });
+  // Use the oldest product: the newest one may be a temporary product that
+  // the admin specs, running in parallel, are about to delete.
+  const result = await sdk.store.products.list({
+    per_page: 1,
+    orderby: 'date',
+    order: 'asc',
+  });
   firstProductId = result.data?.[0]?.id ?? 0;
 });
 

@@ -74,6 +74,18 @@ export const AnalyticsTaxSchema = z.looseObject({
   total_tax: z.number().describe('Total tax.'),
   order_tax: z.number().describe('Order tax.'),
   shipping_tax: z.number().describe('Shipping tax.'),
+  taxable_amount: z
+    .number()
+    .optional()
+    .meta({ description: 'Taxable amount.', since: '11.2' }),
+  order_taxable_amount: z.number().optional().meta({
+    description: 'Taxable amount of line items and fees.',
+    since: '11.3',
+  }),
+  shipping_taxable_amount: z
+    .number()
+    .optional()
+    .meta({ description: 'Taxable amount of shipping.', since: '11.3' }),
   orders_count: z.number().describe('Number of orders.'),
 });
 export type AnalyticsTax = z.infer<typeof AnalyticsTaxSchema>;

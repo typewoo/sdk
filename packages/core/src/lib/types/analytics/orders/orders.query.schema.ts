@@ -161,6 +161,16 @@ export const AnalyticsOrdersStatsQueryParamsSchema =
       .describe(
         "Limit result set to items that don't have the specified order status."
       ),
+    payment_method_is: z.array(z.string()).default([]).optional().meta({
+      description:
+        'Limit result set to items that were paid with the specified payment gateway(s).',
+      since: '11.3',
+    }),
+    payment_method_is_not: z.array(z.string()).default([]).optional().meta({
+      description:
+        'Limit result set to items that were not paid with the specified payment gateway(s).',
+      since: '11.3',
+    }),
     product_includes: z
       .array(z.number())
       .default([])
@@ -310,6 +320,16 @@ export const AnalyticsOrdersListQueryParamsSchema =
       .describe(
         "Limit result set to items that don't have the specified order status."
       ),
+    payment_method_is: z.array(z.string()).default([]).optional().meta({
+      description:
+        'Limit result set to items that were paid with the specified payment gateway(s).',
+      since: '11.3',
+    }),
+    payment_method_is_not: z.array(z.string()).default([]).optional().meta({
+      description:
+        'Limit result set to items that were not paid with the specified payment gateway(s).',
+      since: '11.3',
+    }),
     product_includes: z
       .array(z.number())
       .default([])

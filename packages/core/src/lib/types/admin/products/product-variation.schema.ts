@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { variationCustomsFields } from './customs.fields.js';
 import { AdminMetaDataInputSchema } from '../meta-data.schema.js';
 import { AdminProductDimensions } from './product.js';
 
@@ -36,6 +37,7 @@ const variationWritableFields = {
   description: z.string().optional().describe('Variation description.'),
   sku: z.string().optional().describe('Stock Keeping Unit.'),
   global_unique_id: z.string().optional().describe('GTIN, UPC, EAN or ISBN.'),
+  ...variationCustomsFields,
   regular_price: z.string().optional().describe('Variation regular price.'),
   sale_price: z.string().optional().describe('Variation sale price.'),
   date_on_sale_from: z
@@ -112,12 +114,11 @@ const variationWritableFields = {
   image: AdminProductVariationImageInputSchema.optional().describe(
     'Variation image data.'
   ),
-  gallery_image_ids: z
-    .array(z.number())
-    .optional()
-    .describe(
-      'Variation gallery image IDs, excluding the featured image (set via `image`). WooCommerce 11.1+.'
-    ),
+  gallery_image_ids: z.array(z.number()).optional().meta({
+    description:
+      'Variation gallery image IDs, excluding the featured image (set via `image`).',
+    since: '11.1',
+  }),
   attributes: z
     .array(AdminProductVariationAttributeInputSchema)
     .optional()
@@ -225,13 +226,11 @@ export const AdminProductVariationQueryParamsSchema = z.looseObject({
     .default(10)
     .optional()
     .describe('Maximum number of items to be returned in result set.'),
-  image_size: z
-    .string()
-    .default('full')
-    .optional()
-    .describe(
-      'Registered image size for the returned variation image `src` (falls back to full). WooCommerce 11.1+.'
-    ),
+  image_size: z.string().default('full').optional().meta({
+    description:
+      'Registered image size for the returned variation image `src` (falls back to full).',
+    since: '11.1',
+  }),
   search: z
     .string()
     .optional()
