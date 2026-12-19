@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { variationCustomsFields } from './customs.fields.js';
 import { AdminMetaDataInputSchema } from '../meta-data.schema.js';
 import { AdminProductDimensions } from './product.js';
 
@@ -36,6 +37,7 @@ const variationWritableFields = {
   description: z.string().optional().describe('Variation description.'),
   sku: z.string().optional().describe('Stock Keeping Unit.'),
   global_unique_id: z.string().optional().describe('GTIN, UPC, EAN or ISBN.'),
+  ...variationCustomsFields,
   regular_price: z.string().optional().describe('Variation regular price.'),
   sale_price: z.string().optional().describe('Variation sale price.'),
   date_on_sale_from: z

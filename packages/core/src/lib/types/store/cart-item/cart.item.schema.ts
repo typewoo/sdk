@@ -7,6 +7,11 @@ import { CartItemVariationResponseSchema } from './cart.item.variation.schema.js
 
 export const CartItemResponseSchema = z.looseObject({
   key: z.string().describe('Unique identifier for the item.'),
+  parent_item_key: z.string().nullable().optional().meta({
+    description:
+      'Key of the parent cart item, or null if this item is standalone.',
+    since: '11.3',
+  }),
   id: z.number().describe('The item product or variation ID.'),
   quantity: z.number().describe('Quantity of this item.'),
   type: z.string().describe('The item type.'),

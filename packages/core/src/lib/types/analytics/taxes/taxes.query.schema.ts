@@ -116,6 +116,16 @@ export const AnalyticsTaxesStatsQueryParamsSchema =
       .describe(
         'Limit result set to all items that have the specified term assigned in the taxes taxonomy.'
       ),
+    location_includes: z.string().optional().meta({
+      description:
+        'Includes tax rates by location (state, country). Provide a comma-separated list of locations. Each location can be a country code (e.g. GB) or combination of country and state (e.g. US:CA).',
+      since: '11.3',
+    }),
+    location_excludes: z.string().optional().meta({
+      description:
+        'Excludes tax rates by location (state, country). Provide a comma-separated list of locations. Each location can be a country code (e.g. GB) or combination of country and state (e.g. US:CA).',
+      since: '11.3',
+    }),
     orderby: z
       .enum([
         'date',
@@ -154,13 +164,25 @@ export const AnalyticsTaxesListQueryParamsSchema =
       .array(z.union([z.string(), z.number()]))
       .optional()
       .describe('Limit result set to items assigned one or more tax rates.'),
+    location_includes: z.string().optional().meta({
+      description:
+        'Includes tax rates by location (state, country). Provide a comma-separated list of locations. Each location can be a country code (e.g. GB) or combination of country and state (e.g. US:CA).',
+      since: '11.3',
+    }),
+    location_excludes: z.string().optional().meta({
+      description:
+        'Excludes tax rates by location (state, country). Provide a comma-separated list of locations. Each location can be a country code (e.g. GB) or combination of country and state (e.g. US:CA).',
+      since: '11.3',
+    }),
     orderby: z
       .enum([
         'name',
         'order_tax',
+        'order_taxable_amount',
         'orders_count',
         'rate',
         'shipping_tax',
+        'shipping_taxable_amount',
         'tax_code',
         'tax_rate_id',
         'taxable_amount',
@@ -169,7 +191,7 @@ export const AnalyticsTaxesListQueryParamsSchema =
       .default('tax_rate_id')
       .optional()
       .describe(
-        'Sort collection by object attribute. `taxable_amount` needs WooCommerce 11.2+.'
+        'Sort collection by object attribute. `taxable_amount` needs WooCommerce 11.2+, `order_taxable_amount` and `shipping_taxable_amount` need 11.3+.'
       ),
   });
 export type AnalyticsTaxesListQueryParams = z.input<

@@ -39,9 +39,12 @@ export const OrderItemDataResponseSchema = z.looseObject({
 export type OrderItemDataResponse = z.infer<typeof OrderItemDataResponseSchema>;
 
 /**
- * Line item of an order: a cart item, except for the shape of `item_data`.
+ * Line item of an order: a cart item, except for the shape of `item_data` and
+ * without `parent_item_key`.
  */
-export const OrderItemResponseSchema = CartItemResponseSchema.extend({
+export const OrderItemResponseSchema = CartItemResponseSchema.omit({
+  parent_item_key: true,
+}).extend({
   item_data: z
     .array(OrderItemDataResponseSchema)
     .describe('Metadata related to the item.'),
