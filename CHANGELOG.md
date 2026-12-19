@@ -1,3 +1,15 @@
+## 4.3.0 (2026-12-19)
+
+### 🚀 Features
+
+- **core:** paginate admin order notes ([67d0008](https://github.com/typewoo/sdk/commit/67d0008))
+- **core:** type the brand filters and image_size on single products ([db90336](https://github.com/typewoo/sdk/commit/db90336))
+- **types-sync:** fail on parameters the SDK does not have ([62c1fdb](https://github.com/typewoo/sdk/commit/62c1fdb))
+
+### 🩹 Fixes
+
+- **core:** keep test helpers and stale files out of the npm package ([102da20](https://github.com/typewoo/sdk/commit/102da20))
+
 ## 4.2.0 (2026-12-19)
 
 ### 🚀 Features
