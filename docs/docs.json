@@ -61,8 +61,16 @@
       }
     ]
   },
+  "banner": {
+    "content": "We're testing something new: **Typewoo Cloud**, a fast API in front of your WooCommerce store. It's in alpha. [Join the alpha](https://cloud.typewoo.dev/)",
+    "dismissible": true
+  },
   "navbar": {
     "links": [
+      {
+        "label": "Typewoo Cloud (alpha)",
+        "href": "https://cloud.typewoo.dev/"
+      },
       {
         "label": "GitHub",
         "href": "https://github.com/typewoo/sdk"
