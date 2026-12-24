@@ -1,3 +1,9 @@
+## 4.3.1 (2026-12-24)
+
+### 🩹 Fixes
+
+- **core:** let a visitor add to the cart in their first request ([17de87c](https://github.com/typewoo/sdk/commit/17de87c))
+
 ## 4.3.0 (2026-12-19)
 
 ### 🚀 Features
