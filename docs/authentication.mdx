@@ -284,7 +284,10 @@ WooCommerce uses nonces for CSRF protection. The SDK handles nonces automaticall
 
 1. **Request**: Attaches stored nonce via the `nonce` header
 2. **Response**: Captures and stores new nonce from response header
-3. **Events**: Emits `nonce:changed` when nonce updates
+3. **Retry**: When WooCommerce refuses a request because its nonce is missing or expired, stores the new nonce and cart token from that answer and sends the request again, once
+4. **Events**: Emits `nonce:changed` when nonce updates
+
+A visitor can therefore add to the cart right away, without reading the cart first.
 
 ### Cart Tokens
 

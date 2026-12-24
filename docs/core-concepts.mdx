@@ -380,6 +380,7 @@ The SDK uses Axios interceptors for cross-cutting concerns:
 
 - **Request**: Attaches `nonce` header from storage/state
 - **Response**: Captures and stores new nonce
+- Retries a request once when its nonce was missing or expired
 
 ### Cart Token Interceptor
 
@@ -393,7 +394,7 @@ The SDK uses Axios interceptors for cross-cutting concerns:
 
 ### Refresh Token Interceptor
 
-- **Response**: Intercepts 401 errors
+- **Response**: Intercepts 401 errors, except the ones about the nonce
 - Attempts token refresh
 - Retries original request with new token
 - Queues concurrent requests during refresh

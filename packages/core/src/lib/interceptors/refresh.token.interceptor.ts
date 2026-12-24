@@ -11,6 +11,7 @@ import { clearAuthSession } from '../utils/auth.utils.js';
 import { SdkState } from '../types/sdk.state.js';
 import { EventBus } from '../bus/event.bus.js';
 import { SdkEvent } from '../sdk.events.js';
+import { isNonceError } from './nonce.retry.interceptor.js';
 
 // Interface for queued request item
 interface QueuedRequest {
@@ -70,7 +71,8 @@ export const addRefreshTokenInterceptor = (
         error.response &&
         error.response.status === 401 &&
         originalRequest &&
-        !originalRequest._retry
+        !originalRequest._retry &&
+        !isNonceError(error)
       ) {
         if (isRefreshing) {
           // If refresh is already in progress, queue this request

@@ -4,6 +4,25 @@ import { SdkState } from '../types/sdk.state.js';
 import { EventBus } from '../bus/event.bus.js';
 import { SdkEvent } from '../sdk.events.js';
 
+/**
+ * Stores a nonce that the store sent.
+ *
+ * @returns Whether there was a nonce to store
+ */
+export const saveNonce = async (
+  nonce: string | undefined,
+  config: ResolvedSdkConfig,
+  state: SdkState,
+  events: EventBus<SdkEvent>
+): Promise<boolean> => {
+  if (config.nonce?.disabled || !nonce) return false;
+
+  state.nonce = nonce;
+  await config.nonce?.storage?.set(nonce);
+  events.emit('nonce:changed', nonce);
+  return true;
+};
+
 export const addNonceInterceptors = (
   client: AxiosInstance,
   config: ResolvedSdkConfig,
@@ -29,17 +48,7 @@ export const addNonceInterceptors = (
   );
 
   client.interceptors.response.use(async (response) => {
-    if (config.nonce?.disabled) return response;
-
-    const headers = response.headers;
-    const nonce = headers['nonce'];
-    if (!nonce) return response;
-
-    state.nonce = nonce;
-    if (nonceStorage) {
-      await nonceStorage.set(nonce);
-    }
-    events.emit('nonce:changed', nonce);
+    await saveNonce(response.headers['nonce'], config, state, events);
     return response;
   });
 };
