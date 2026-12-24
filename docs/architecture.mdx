@@ -30,6 +30,7 @@ This page describes the internal architecture and project structure of the Typew
 │       │   ├── admin-auth.interceptor.ts   # Basic Auth for REST API
 │       │   ├── cart.token.interceptor.ts   # Cart token handling
 │       │   ├── nonce.interceptor.ts        # Nonce handling
+│       │   ├── nonce.retry.interceptor.ts  # Retry with a new nonce
 │       │   ├── token.interceptor.ts        # JWT token injection
 │       │   └── refresh.token.interceptor.ts # Auto token refresh
 │       ├── services/
@@ -217,6 +218,7 @@ Request flow through interceptors:
 
 2. **Response Interceptors** (in reverse order):
    - Refresh token interceptor (handles 401, refreshes token)
+   - Nonce retry interceptor (repeats a request once with a new nonce)
    - Cart token interceptor (captures `cart-token` from response)
    - Nonce interceptor (captures `nonce` from response)
 

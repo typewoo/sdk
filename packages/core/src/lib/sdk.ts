@@ -10,6 +10,7 @@ import { setDefaultHttpContext } from './http/http.client.js';
 import { createHttp, TypewooHttp } from './http/http.js';
 import { addCartTokenInterceptors } from './interceptors/cart.token.interceptor.js';
 import { addNonceInterceptors } from './interceptors/nonce.interceptor.js';
+import { addNonceRetryInterceptor } from './interceptors/nonce.retry.interceptor.js';
 import { StoreService } from './services/store.service.js';
 import { SdkEvent } from './sdk.events.js';
 import { EventBus } from './bus/event.bus.js';
@@ -124,6 +125,7 @@ export class TypewooClient<
 
     addNonceInterceptors(client, this._config, this.state, this.events);
     addCartTokenInterceptors(client, this._config, this.state, this.events);
+    addNonceRetryInterceptor(client, this._config, this.state, this.events);
 
     if (!config.auth?.accessToken?.disabled) {
       const useTokenInterceptor =
