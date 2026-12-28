@@ -167,7 +167,7 @@ importers:
         version: 2.32.0(@typescript-eslint/parser@8.77.0(eslint@9.39.5(jiti@2.6.1))(typescript@5.9.3))(eslint@9.39.5(jiti@2.6.1))
       eslint-plugin-playwright:
         specifier: ^2.0.0
-        version: 2.12.0(eslint@9.39.5(jiti@2.6.1))
+        version: 2.12.3(eslint@9.39.5(jiti@2.6.1))
       jest:
         specifier: ^30.0.2
         version: 30.2.0(@types/node@24.19.5)(babel-plugin-macros@3.1.0)(ts-node@10.9.2(@swc/core@1.16.32(@swc/helpers@0.5.24))(@types/node@24.19.5)(typescript@5.9.3))
@@ -5682,8 +5682,8 @@ packages:
       '@typescript-eslint/parser':
         optional: true
 
-  eslint-plugin-playwright@2.12.0:
-    resolution: {integrity: sha512-7HpSKR/D2oCH4RKRauFskcrnDrHvLQKopW7Nen8lqrFZtx/SB+FgqVaH+zyQd32noZSZy9Lrsa+DsYrVUpn6hg==}
+  eslint-plugin-playwright@2.12.3:
+    resolution: {integrity: sha512-aMDg5uFL7NMf1Ej4xVI9NdJGcS1dbOpPJ/OgkjAnuJI0IgW0hYjV7o2S/mC1Ob5hBw5Bz7qOz5FoUiz6OF//nA==}
     engines: {node: '>=16.9.0'}
     peerDependencies:
       eslint: '>=8.40.0'
@@ -6150,8 +6150,8 @@ packages:
     resolution: {integrity: sha512-7ACyT3wmyp3I61S4fG682L0VA2RGD9otkqGJIwNUMF1SWUombIIk+af1unuDYgMm082aHYwD+mzJvv9Iu8dsgg==}
     engines: {node: '>=18'}
 
-  globals@17.12.0:
-    resolution: {integrity: sha512-cezEd/DTyyht9cvSSURyygXPfy04GtWO/5e6ZPvH7fCtjKz9PYOmuawphw1Ctd1f6C+5JypXfGD7ahNMXvevBA==}
+  globals@17.15.1:
+    resolution: {integrity: sha512-F38EYmQkyFjZRJYF47oJBW7OrGX7bwqDeMJVty5FjcsaP7yxt32w+cx+4unNrLBwfkGTiyDu1S+cHj+/ZL+7gQ==}
     engines: {node: '>=18'}
 
   globalthis@1.0.4:
@@ -16128,10 +16128,10 @@ snapshots:
       - eslint-import-resolver-webpack
       - supports-color
 
-  eslint-plugin-playwright@2.12.0(eslint@9.39.5(jiti@2.6.1)):
+  eslint-plugin-playwright@2.12.3(eslint@9.39.5(jiti@2.6.1)):
     dependencies:
       eslint: 9.39.5(jiti@2.6.1)
-      globals: 17.12.0
+      globals: 17.15.1
 
   eslint-scope@5.1.1:
     dependencies:
@@ -16717,7 +16717,7 @@ snapshots:
 
   globals@15.15.0: {}
 
-  globals@17.12.0: {}
+  globals@17.15.1: {}
 
   globalthis@1.0.4:
     dependencies:
