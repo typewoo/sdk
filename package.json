@@ -108,7 +108,7 @@
     "tsup": "8.5.1",
     "typescript": "5.9.3",
     "typescript-eslint": "8.77.0",
-    "vite": "6.4.3",
+    "vite": "6.4.6",
     "vitest": "3.2.7",
     "webpack-cli": "5.1.4"
   },
