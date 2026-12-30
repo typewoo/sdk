@@ -68,6 +68,11 @@ export type RouteMeta = {
    */
   wrongUpstreamSchema?: string;
   /**
+   * Methods of this route that answer without a body (204), on a `response`
+   * entry. The live tests fail if one does send something.
+   */
+  noBody?: HttpMethod[];
+  /**
    * Other routes that use this schema unchanged, e.g. the single-item route
    * of a collection's response (`/products/(?P<id>[\d]+)`). Each is checked
    * against WC exactly like `route`, with the same acknowledgements.
