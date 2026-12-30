@@ -17,6 +17,14 @@ schemaRegistry.add(CartResponseSchema, {
     '/wc/store/v1/cart/update-customer',
     '/wc/store/v1/cart/update-item',
   ],
+  undocumented: ['fees[].key'],
+  knownSchemaBugs: [
+    {
+      field: 'fees[].id',
+      reason: 'WC publishes the fee identifier as `id` but sends it as `key`.',
+      driftKinds: ['missing-in-sdk'],
+    },
+  ],
 });
 schemaRegistry.add(CartCustomerRequestSchema, {
   surface: 'store',

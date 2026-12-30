@@ -16,9 +16,10 @@ export class CartExtensionsService extends BaseService {
 
   /**
    * Store Extension Data
-   * Store data from third-party extensions in the cart
-   * @param params - Extension data to store
-   * @returns {CartExtensionsResponse} - Response indicating success/failure
+   * Passes data to the callback a third-party extension registered for the
+   * namespace. Fails if no extension registered one.
+   * @param params - Extension namespace and the data to pass to it
+   * @returns {CartExtensionsResponse} - The cart, recalculated after the extension ran
    */
   async store(
     params: CartExtensionsRequest,

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, expectTypeOf, vi, beforeEach } from 'vitest';
 import { makeTestDeps } from '../../../helpers/make-test-deps.js';
 
 vi.mock('../../../../http/http.js', () => ({
@@ -13,6 +13,7 @@ vi.mock('../../../../utilities/common.js', () => ({
 
 import { doPost } from '../../../../http/http.js';
 import { CartExtensionsService } from '../../../../services/store/cart.extensions.service.js';
+import type { CartResponse } from '../../../../types/index.js';
 
 const doPostMock = vi.mocked(doPost);
 
@@ -24,7 +25,7 @@ describe('CartExtensionsService (store)', () => {
       const { state, config, events, http } = makeTestDeps();
       const svc = new CartExtensionsService(state, config, events, http);
       doPostMock.mockResolvedValueOnce({
-        data: { namespace: 'my-plugin', data: {} },
+        data: { items: [], fees: [] },
         error: undefined,
       });
 
@@ -32,7 +33,9 @@ describe('CartExtensionsService (store)', () => {
       expect(doPostMock.mock.calls[0][0]).toContain(
         '/wp-json/wc/store/v1/cart/extensions'
       );
-      expect(result.data).toBeDefined();
+      expect(result.data).toEqual({ items: [], fees: [] });
+      // WooCommerce responds with the recalculated cart.
+      expectTypeOf(result.data).toEqualTypeOf<CartResponse | undefined>();
     });
 
     it('returns error when store fails', async () => {

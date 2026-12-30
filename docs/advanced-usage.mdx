@@ -121,15 +121,17 @@ const { data } = await sdk.store.batch.execute({
 
 ## Cart Extensions API
 
-The Cart Extensions API allows interaction with registered WooCommerce cart extensions:
+The Cart Extensions API passes data to a WooCommerce extension that registered an update callback for its namespace (`woocommerce_store_api_register_update_callback`). It returns the cart, recalculated after the extension ran:
 
 ```typescript
-const { data, error } = await sdk.store.cartExtensions.update({
+const { data, error } = await sdk.store.cartExtensions.store({
   namespace: 'my-extension',
   data: {
     custom_field: 'value',
   },
 });
+
+console.log(data?.items, data?.totals);
 ```
 
 ## Request Options
