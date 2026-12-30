@@ -6,11 +6,12 @@ const { analytics } = createAdmin();
 
 const range = { ...PAST_YEAR, interval: 'year' as const };
 
+// Not by `customer_type`: WooCommerce reads a column that does not exist for it
+// (`wc_order_stats.discount_amount`), so every segment is zero, and with
+// `WP_DEBUG` on the database error is printed into the response.
 const stats: Record<string, () => Parameters<typeof ok<Stats>>[0]> = {
-  revenue: () =>
-    analytics.revenue.getStats({ ...range, segmentby: 'customer_type' }),
-  orders: () =>
-    analytics.orders.getStats({ ...range, segmentby: 'customer_type' }),
+  revenue: () => analytics.revenue.getStats({ ...range, segmentby: 'product' }),
+  orders: () => analytics.orders.getStats({ ...range, segmentby: 'coupon' }),
   coupons: () => analytics.coupons.getStats({ ...range, segmentby: 'product' }),
   taxes: () => analytics.taxes.getStats({ ...range, segmentby: 'tax_rate_id' }),
   products: () =>
