@@ -10,7 +10,9 @@ export const ProductBrandResponseSchema = z.looseObject({
   count: z
     .number()
     .describe('Number of objects (posts of any type) assigned to the term.'),
-  image: ImageResponseSchema.describe('Brand image.'),
+  image: ImageResponseSchema.nullable().describe(
+    'Brand image, or null if the brand has none.'
+  ),
   review_count: z
     .number()
     .describe('Number of reviews for products of this brand.'),

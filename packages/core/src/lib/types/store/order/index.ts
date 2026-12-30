@@ -13,6 +13,26 @@ schemaRegistry.add(OrderResponseSchema, {
   surface: 'store',
   route: '/wc/store/v1/order/(?P<id>[\\d]+)',
   kind: 'response',
+  undocumented: ['fees'],
+  knownSchemaBugs: [
+    {
+      field: 'items[].item_data[]',
+      reason:
+        'Sent by all versions. Before 11.2, WC published the fields of cart item data instead (`name`, `display`).',
+      driftKinds: ['version-undeclared'],
+    },
+    {
+      field: 'items[].type',
+      reason: 'WC reuses the cart item schema, but order items have no type.',
+      driftKinds: ['missing-in-sdk'],
+    },
+    {
+      field: 'items[].extensions',
+      reason:
+        'WC reuses the cart item schema, but sends no extension data for order items.',
+      driftKinds: ['missing-in-sdk'],
+    },
+  ],
 });
 schemaRegistry.add(OrderQueryParamsSchema, {
   surface: 'store',
@@ -40,6 +60,7 @@ schemaRegistry.add(OrderRequestSchema, {
 
 export * from './order.billing.schema.js';
 export * from './order.coupon.schema.js';
+export * from './order.fee.schema.js';
 export * from './order.item.schema.js';
 export * from './order.query.schema.js';
 export * from './order.schema.js';

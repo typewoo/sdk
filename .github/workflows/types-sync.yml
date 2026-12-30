@@ -148,11 +148,10 @@ jobs:
           echo "code=$code" >> "$GITHUB_OUTPUT"
           exit $code
 
-      - name: Run registry-completeness test (strict)
-        env:
-          TYPES_SYNC_REGISTRY: strict
+      # Also when the diff found drift, so a run shows both results.
+      - name: Test the types-sync tool
+        if: ${{ !cancelled() && steps.check.outcome != 'skipped' }}
         run: pnpm types:sync:test
-        continue-on-error: true
 
       - name: Upload drift report
         if: always()
@@ -214,7 +213,7 @@ jobs:
           fi
 
       - name: Close tracking issue if drift resolved
-        if: steps.check.outputs.code == '0' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        if: always() && steps.check.outputs.code == '0' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

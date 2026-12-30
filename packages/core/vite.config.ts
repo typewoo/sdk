@@ -31,6 +31,10 @@ export default defineConfig(({ mode }) => {
       exclude: runLiveSuites
         ? configDefaults.exclude
         : [...configDefaults.exclude, ...LIVE_SUITES],
+      // Checks every response of the live suites against our schemas.
+      testTimeout: runLiveSuites ? 30_000 : 5_000,
+      hookTimeout: runLiveSuites ? 30_000 : 10_000,
+      setupFiles: runLiveSuites ? ['src/lib/tests/helpers/live-setup.ts'] : [],
       reporters: ['default'],
       coverage: {
         reportsDirectory: './test-output/vitest/coverage',

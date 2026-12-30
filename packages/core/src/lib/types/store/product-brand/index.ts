@@ -7,6 +7,7 @@ schemaRegistry.add(ProductBrandResponseSchema, {
   route: '/wc/store/v1/products/brands',
   kind: 'response',
   alsoAt: ['/wc/store/v1/products/brands/(?P<identifier>[\\w-]+)'],
+  knownNullable: ['image'],
 });
 
 schemaRegistry.add(ProductBrandRequestSchema, {

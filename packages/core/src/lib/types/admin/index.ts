@@ -24,7 +24,7 @@ export * from './shipping-classes/index.js';
 export * from './product-brands/index.js';
 
 export {
-  AdminProductAttributeSchema as AdminProductAttributeEntitySchema,
+  AdminProductAttributeEntitySchema,
   AdminProductAttributeCreateRequestSchema,
   AdminProductAttributeUpdateRequestSchema,
   AdminProductAttributeQueryParamsSchema,
@@ -35,6 +35,7 @@ export {
 } from './attributes/index.js';
 
 export type {
+  AdminProductAttributeEntity,
   AdminProductAttributeCreateRequest,
   AdminProductAttributeUpdateRequest,
   AdminProductAttributeQueryParams,

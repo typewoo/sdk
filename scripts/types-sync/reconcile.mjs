@@ -63,6 +63,13 @@ export function reconcileAcrossVersions({
   /** Did `driftKind` fire for `key` in older version `v`? */
   const firedIn = (v, key, driftKind) =>
     fieldStatusByVersion.get(v)?.get(key)?.has(driftKind) ?? false;
+  /**
+   * Did older version `v` publish anything to compare with? Without a route or
+   * a schema it reports no field drift, which says nothing about the fields.
+   */
+  const isComparable = (v, kind) =>
+    !firedIn(v, `${kind}|<route>`, 'route-missing-upstream') &&
+    !firedIn(v, `${kind}|<endpoint>`, 'endpoint-missing-upstream');
 
   const deprecatedFields = new Set(registryEntry?.deprecated?.fields ?? []);
 
@@ -77,16 +84,9 @@ export function reconcileAcrossVersions({
       // if any of them does NOT report extra-in-sdk for the same key, that
       // version still has the field — we're covering a legitimate older
       // client.
-      const routeLevelKey = `${d.kind}|<route>`;
-      const stillIn = olderVersions.filter((v) => {
-        // If the entire route was absent in this older version, the field is
-        // not present either — do NOT count it as back-compat cover.
-        if (firedIn(v, routeLevelKey, 'route-missing-upstream')) return false;
-        return (
-          !firedIn(v, key, 'extra-in-sdk') &&
-          !firedIn(v, key, 'route-missing-upstream')
-        );
-      });
+      const stillIn = olderVersions.filter(
+        (v) => isComparable(v, d.kind) && !firedIn(v, key, 'extra-in-sdk')
+      );
       if (stillIn.length > 0) {
         reconciled.severity = 'info';
         reconciled.driftKind = 'removed-in-window';
@@ -126,7 +126,7 @@ export function reconcileAcrossVersions({
       const matchedIn = olderVersions.find((v) => {
         // The same kind of drift didn't fire against this version, so the
         // SDK matches it (other drift, e.g. a description, doesn't count).
-        return !firedIn(v, key, d.driftKind);
+        return isComparable(v, d.kind) && !firedIn(v, key, d.driftKind);
       });
       if (matchedIn) {
         reconciled.severity = 'warn';
@@ -191,14 +191,7 @@ export function reconcileAcrossVersions({
     // Honour known upstream schema bugs: fields where WC's published type is
     // wrong and the SDK follows what the live API actually sends. Each entry
     // carries a reason that's shown in the report.
-    // By default an entry covers type mismatches on the field itself; it can
-    // list other drift kinds, which then also apply to the field's children.
-    const schemaBug = (registryEntry?.knownSchemaBugs ?? []).find((b) =>
-      b.driftKinds
-        ? b.driftKinds.includes(d.driftKind) &&
-          (d.field === b.field || d.field.startsWith(`${b.field}.`))
-        : d.driftKind === 'type-mismatch' && d.field === b.field
-    );
+    const schemaBug = findSchemaBug(registryEntry, d);
     if (schemaBug) {
       reconciled.severity = 'info';
       reconciled.provenance = {
@@ -255,4 +248,18 @@ function semverCompare(a, b) {
     if (x !== y) return x - y;
   }
   return 0;
+}
+
+/**
+ * The `knownSchemaBugs` entry that covers a drift. By default an entry covers
+ * type mismatches on the field itself; it can list other drift kinds, which
+ * then also apply to the field's children.
+ */
+export function findSchemaBug(registryEntry, { driftKind, field }) {
+  return registryEntry?.knownSchemaBugs?.find((bug) =>
+    bug.driftKinds
+      ? bug.driftKinds.includes(driftKind) &&
+        (field === bug.field || field.startsWith(`${bug.field}.`))
+      : driftKind === 'type-mismatch' && field === bug.field
+  );
 }

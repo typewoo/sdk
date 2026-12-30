@@ -1,4 +1,5 @@
 ﻿import { schemaRegistry } from '../../schema-registry.js';
+import { requestOnlyFields } from '../../known-schema-bugs.js';
 import { CheckoutCreateRequestSchema } from './checkout.create.schema.js';
 import { CheckoutResponseSchema } from './checkout.schema.js';
 import { CheckoutUpdateRequestSchema } from './checkout.update.schema.js';
@@ -11,7 +12,17 @@ schemaRegistry.add(CheckoutResponseSchema, {
   surface: 'store',
   route: '/wc/store/v1/checkout',
   kind: 'response',
+  alsoAt: ['/wc/store/v1/checkout/(?P<id>[\\d]+)'],
   openEnums: ['payment_method'],
+  knownSchemaBugs: [
+    ...requestOnlyFields('extensions.woocommerce/order-attribution'),
+    {
+      field: 'create_account',
+      reason:
+        'A request parameter that WC publishes for /checkout only, and never returns.',
+      driftKinds: ['missing-in-sdk'],
+    },
+  ],
 });
 schemaRegistry.add(CheckoutCreateRequestSchema, {
   surface: 'store',

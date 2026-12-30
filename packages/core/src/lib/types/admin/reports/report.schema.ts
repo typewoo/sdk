@@ -35,6 +35,10 @@ export const AdminSalesReportSchema = z.looseObject({
         shipping: z.string(),
         discount: z.string(),
         customers: z.number(),
+        refunds: z.string().optional().meta({
+          description: 'Total refunded in the period.',
+          since: '11.0',
+        }),
       })
     )
     .describe('Totals.'),

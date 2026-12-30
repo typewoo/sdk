@@ -77,6 +77,8 @@ export class AdminSettingService extends BaseService {
 
   /**
    * Batch update settings in a group
+   *
+   * The response only has the operations that were sent.
    */
   async batchUpdateSettings(
     groupId: string,
@@ -84,10 +86,10 @@ export class AdminSettingService extends BaseService {
       update?: Array<AdminSettingUpdateRequest & { id: string }>;
     },
     options?: RequestOptions
-  ): Promise<ApiResult<{ update: AdminSetting[] }>> {
+  ): Promise<ApiResult<{ update?: AdminSetting[] }>> {
     const url = `/${this.endpoint}/${groupId}/batch`;
     const { data, error } = await this.http.post<
-      { update: AdminSetting[] },
+      { update?: AdminSetting[] },
       typeof operations
     >(url, operations, options);
 
@@ -96,16 +98,18 @@ export class AdminSettingService extends BaseService {
 
   /**
    * Batch update multiple settings across groups
+   *
+   * The response only has the operations that were sent.
    */
   async batchUpdate(
     operations: {
       update?: Array<AdminSettingUpdateRequest & { group: string; id: string }>;
     },
     options?: RequestOptions
-  ): Promise<ApiResult<{ update: AdminSetting[] }>> {
+  ): Promise<ApiResult<{ update?: AdminSetting[] }>> {
     const url = `/${this.endpoint}/batch`;
     const { data, error } = await this.http.post<
-      { update: AdminSetting[] },
+      { update?: AdminSetting[] },
       typeof operations
     >(url, operations, options);
 

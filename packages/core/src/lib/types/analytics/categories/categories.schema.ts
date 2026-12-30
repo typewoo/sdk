@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
 /**
- * Extended info for a category detail row
+ * Extended info for a category detail row, sent with `extended_info: true`.
  */
-export const AnalyticsCategoryExtendedInfoSchema = z.object({
-  name: z.string().optional(),
+export const AnalyticsCategoryExtendedInfoSchema = z.looseObject({
+  name: z.string().optional().describe('Category name.'),
 });
 export type AnalyticsCategoryExtendedInfo = z.infer<
   typeof AnalyticsCategoryExtendedInfoSchema
@@ -19,6 +19,8 @@ export const AnalyticsCategorySchema = z.looseObject({
   net_revenue: z.number().describe('Total sales.'),
   orders_count: z.number().describe('Number of orders.'),
   products_count: z.number().describe('Amount of products.'),
-  extended_info: z.record(z.string(), z.unknown()).optional(),
+  extended_info: AnalyticsCategoryExtendedInfoSchema.optional().describe(
+    'Empty unless requested with `extended_info`.'
+  ),
 });
 export type AnalyticsCategory = z.infer<typeof AnalyticsCategorySchema>;

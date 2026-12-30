@@ -17,9 +17,13 @@ const entry = {
 };
 
 /** Run the check with the given field paths published per version. */
-function check(schema: z.ZodType, published: Record<string, string[] | null>) {
+function check(
+  schema: z.ZodType,
+  published: Record<string, string[] | null>,
+  meta = {}
+) {
   return checkFieldVersions({
-    entry,
+    entry: { ...entry, ...meta },
     sdkFields: introspectZodSchema(schema, 'response').fields,
     upstreamByVersion: new Map(
       Object.entries(published).map(([version, paths]) => [
@@ -94,6 +98,21 @@ describe('checkFieldVersions', () => {
     ).toMatchObject([
       { field: 'phone', driftKind: 'version-undeclared', severity: 'warn' },
     ]);
+  });
+
+  it('accepts a field WooCommerce sent before it published it', () => {
+    const schema = z.object({ id: z.number(), key: z.string() });
+    const published = { '11.1.2': ['id'], '11.2.0': ['id', 'key'] };
+    const [drift] = check(schema, published, {
+      knownSchemaBugs: [
+        {
+          field: 'key',
+          reason: 'Sent since 10.7.',
+          driftKinds: ['version-undeclared'],
+        },
+      ],
+    });
+    expect(drift.severity).toBe('info');
   });
 
   it('needs the version only on the parent when a whole object is new', () => {

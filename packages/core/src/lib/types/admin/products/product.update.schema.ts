@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { productCustomsFields } from './customs.fields.js';
 import { AdminMetaDataInputSchema } from '../meta-data.schema.js';
-import { AdminProductImage, AdminProductDimensions } from './product.js';
+import { AdminProductBaseImage, AdminProductDimensions } from './product.js';
 import {
   AdminProductAttributeInputSchema,
   AdminProductDefaultAttributeSchema,
@@ -147,7 +147,7 @@ export const AdminProductUpdateRequestSchema = z.looseObject({
     .array(z.object({ id: z.number() }))
     .optional()
     .describe('List of brands.'),
-  images: z.array(AdminProductImage).optional().describe('List of images.'),
+  images: z.array(AdminProductBaseImage).optional().describe('List of images.'),
   attributes: z
     .array(AdminProductAttributeInputSchema)
     .optional()

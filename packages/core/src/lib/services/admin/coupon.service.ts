@@ -131,6 +131,8 @@ export class AdminCouponService extends BaseService {
 
   /**
    * Batch create/update/delete coupons
+   *
+   * The response only has the operations that were sent.
    */
   async batch(
     operations: {
@@ -141,17 +143,17 @@ export class AdminCouponService extends BaseService {
     options?: RequestOptions
   ): Promise<
     ApiResult<{
-      create: AdminCoupon[];
-      update: AdminCoupon[];
-      delete: AdminCoupon[];
+      create?: AdminCoupon[];
+      update?: AdminCoupon[];
+      delete?: AdminCoupon[];
     }>
   > {
     const url = `/${this.endpoint}/batch`;
     const { data, error } = await this.http.post<
       {
-        create: AdminCoupon[];
-        update: AdminCoupon[];
-        delete: AdminCoupon[];
+        create?: AdminCoupon[];
+        update?: AdminCoupon[];
+        delete?: AdminCoupon[];
       },
       typeof operations
     >(url, operations, options);

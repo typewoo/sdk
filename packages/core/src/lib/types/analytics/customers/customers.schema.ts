@@ -47,6 +47,14 @@ export const AnalyticsCustomerSchema = z.looseObject({
     .nullable()
     .optional()
     .describe('Date last active GMT (null if never active).'),
+  // Sent by the reports API, though WC's schema does not mention it.
+  date_last_order: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      "Date of the last order, in the site's timezone (null if there is none)."
+    ),
   orders_count: z.number().describe('Order count.'),
   total_spend: z.number().describe('Total spend.'),
   avg_order_value: z.number().describe('Avg order value.'),

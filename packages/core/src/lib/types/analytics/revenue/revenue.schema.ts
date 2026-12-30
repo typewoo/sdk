@@ -15,6 +15,12 @@ const revenueStatsFields = {
   taxes: z.number().describe('Total of taxes.'),
   shipping: z.number().describe('Total of shipping.'),
   net_revenue: z.number().describe('Net sales.'),
+  avg_items_per_order: z
+    .number()
+    .optional()
+    .describe('Average items per order.'),
+  avg_order_value: z.number().optional().describe('Average order value.'),
+  total_customers: z.number().optional().describe('Total distinct customers.'),
 };
 
 /**
@@ -22,10 +28,7 @@ const revenueStatsFields = {
  * here, although WC's schema declares it.
  */
 export const AnalyticsRevenueSegmentSchema = analyticsStatsSegmentSchema(
-  z.looseObject({
-    ...revenueStatsFields,
-    gross_sales: revenueStatsFields.gross_sales.optional(),
-  })
+  z.looseObject(revenueStatsFields).omit({ gross_sales: true })
 );
 export type AnalyticsRevenueSegment = z.infer<
   typeof AnalyticsRevenueSegmentSchema

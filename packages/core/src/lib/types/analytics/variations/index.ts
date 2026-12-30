@@ -16,6 +16,7 @@ schemaRegistry.add(AnalyticsVariationSchema, {
   surface: 'analytics',
   route: '/wc-analytics/reports/variations',
   kind: 'response',
+  undocumented: ['extended_info'], // WC does not say what is in it.
 });
 schemaRegistry.add(AnalyticsVariationsListQueryParamsSchema, {
   surface: 'analytics',

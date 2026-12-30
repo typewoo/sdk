@@ -129,6 +129,8 @@ export class AdminProductAttributeTermService extends BaseService {
 
   /**
    * Batch create/update/delete attribute terms
+   *
+   * The response only has the operations that were sent.
    */
   async batch(
     attributeId: number,
@@ -140,18 +142,18 @@ export class AdminProductAttributeTermService extends BaseService {
     options?: RequestOptions
   ): Promise<
     ApiResult<{
-      create: AdminProductAttributeTerm[];
-      update: AdminProductAttributeTerm[];
-      delete: AdminProductAttributeTerm[];
+      create?: AdminProductAttributeTerm[];
+      update?: AdminProductAttributeTerm[];
+      delete?: AdminProductAttributeTerm[];
     }>
   > {
     const endpoint = `wp-json/wc/v3/products/attributes/${attributeId}/terms`;
     const url = `/${endpoint}/batch`;
     const { data, error } = await this.http.post<
       {
-        create: AdminProductAttributeTerm[];
-        update: AdminProductAttributeTerm[];
-        delete: AdminProductAttributeTerm[];
+        create?: AdminProductAttributeTerm[];
+        update?: AdminProductAttributeTerm[];
+        delete?: AdminProductAttributeTerm[];
       },
       typeof operations
     >(url, operations, options);

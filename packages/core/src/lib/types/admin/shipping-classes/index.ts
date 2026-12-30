@@ -8,6 +8,7 @@ schemaRegistry.add(AdminShippingClassSchema, {
   surface: 'admin',
   route: '/wc/v3/products/shipping_classes',
   kind: 'response',
+  alsoAt: ['/wc/v3/products/shipping_classes/(?P<id>[\\d]+)'],
 });
 schemaRegistry.add(AdminShippingClassCreateRequestSchema, {
   surface: 'admin',

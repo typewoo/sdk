@@ -14,6 +14,7 @@ schemaRegistry.add(AnalyticsCustomerSchema, {
   kind: 'response',
   // Null for customers who have never been active.
   knownNullable: ['date_last_active', 'date_last_active_gmt'],
+  undocumented: ['date_last_order'],
 });
 schemaRegistry.add(AnalyticsCustomersListQueryParamsSchema, {
   surface: 'analytics',

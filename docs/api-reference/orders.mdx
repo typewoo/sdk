@@ -265,6 +265,7 @@ interface OrderResponse {
   id: number;
   status: string;
   coupons: OrderCouponResponse[];
+  fees?: OrderFeeResponse[];
   shipping_address: OrderShippingAddress;
   billing_address: OrderBillingAddress;
   items: OrderItemResponse[];
@@ -278,26 +279,26 @@ interface OrderResponse {
 
 ### OrderItemResponse
 
-The same fields as `CartItemResponse`, without `parent_item_key` and with a
-different `item_data`. WooCommerce 11.2 changed the shape of `item_data`, so the
-fields you get depend on the store's version.
+The same fields as `CartItemResponse`, without `parent_item_key`, `type` and
+`extensions`, and with a different `item_data`. Before WooCommerce 11.2,
+`item_data` is an object by metadata ID instead of a list.
+`Object.values(item.item_data)` reads both.
 
 ```typescript
 interface OrderItemResponse
-  extends Omit<CartItemResponse, 'item_data' | 'parent_item_key'> {
-  item_data: OrderItemDataResponse[];
+  extends Omit<
+    CartItemResponse,
+    'item_data' | 'parent_item_key' | 'type' | 'extensions'
+  > {
+  item_data: OrderItemDataResponse[] | Record<string, OrderItemDataResponse>;
 }
 
 interface OrderItemDataResponse {
-  value: string;
-  // WooCommerce 11.2+
-  id?: number | null;
+  id?: number | null; // WooCommerce 11.2+
   key?: string;
+  value: string;
   display_key?: string;
   display_value?: string;
-  // Before WooCommerce 11.2
-  name?: string;
-  display?: string;
 }
 ```
 

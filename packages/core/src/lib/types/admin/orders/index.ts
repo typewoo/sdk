@@ -1,4 +1,5 @@
 import { schemaRegistry } from '../../schema-registry.js';
+import { requestOnlyFields } from '../../known-schema-bugs.js';
 import { AdminOrderSchema } from './order.schema.js';
 import { AdminOrderCreateRequestSchema } from './order.create.schema.js';
 import { AdminOrderUpdateRequestSchema } from './order.update.schema.js';
@@ -34,6 +35,7 @@ schemaRegistry.add(AdminOrderSchema, {
   surface: 'admin',
   route: '/wc/v3/orders',
   kind: 'response',
+  alsoAt: ['/wc/v3/orders/(?P<id>[\\d]+)'],
   // WC JSON Schema declares these as non-nullable, but the live API returns
   // null for orders that have not yet been paid or completed.
   knownNullable: [
@@ -50,6 +52,11 @@ schemaRegistry.add(AdminOrderSchema, {
     'line_items[].meta_data[].display_value',
   ],
   undocumented: [
+    'currency_symbol',
+    'shipping.phone',
+    'shipping_lines[].tax_status',
+    'shipping_lines[].taxes[].subtotal',
+    'fee_lines[].amount',
     // WC stores the rate percent on tax items and returns it, but its schema
     // omits the field.
     'tax_lines[].rate_percent',
@@ -57,6 +64,7 @@ schemaRegistry.add(AdminOrderSchema, {
     // documents them on line items.
     ...ITEM_META_DISPLAY_FIELDS.filter((f) => !f.startsWith('line_items')),
   ],
+  knownSchemaBugs: requestOnlyFields('manual_update', 'set_paid'),
 });
 
 // WC lists display_key/display_value as writable line item meta, but only
@@ -99,6 +107,7 @@ schemaRegistry.add(AdminOrderNoteSchema, {
   route: '/wc/v3/orders/(?P<order_id>[\\d]+)/notes',
   kind: 'response',
   alsoAt: ['/wc/v3/orders/(?P<order_id>[\\d]+)/notes/(?P<id>[\\d]+)'],
+  knownSchemaBugs: requestOnlyFields('added_by_user'),
 });
 schemaRegistry.add(AdminOrderNoteQueryParamsSchema, {
   surface: 'admin',

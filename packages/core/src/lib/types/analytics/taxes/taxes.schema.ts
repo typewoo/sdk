@@ -48,7 +48,8 @@ export type AnalyticsTaxesStatsResponse = z.infer<
 >;
 
 /**
- * Extended info for a tax detail row
+ * @deprecated WooCommerce never sends extended info for taxes: the row itself
+ * has these fields.
  */
 export const AnalyticsTaxExtendedInfoSchema = z.object({
   name: z.string().optional(),
@@ -57,6 +58,7 @@ export const AnalyticsTaxExtendedInfoSchema = z.object({
   state: z.string().optional(),
   priority: z.number().optional(),
 });
+/** @deprecated See `AnalyticsTaxExtendedInfoSchema`. */
 export type AnalyticsTaxExtendedInfo = z.infer<
   typeof AnalyticsTaxExtendedInfoSchema
 >;

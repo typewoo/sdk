@@ -241,19 +241,20 @@ interface ProductResponse {
   attributes: Array<{
     id: number;
     name: string;
-    taxonomy: string;
+    taxonomy: string | null; // null for an attribute of this product only
     has_variations: boolean;
     terms: Array<{
       id: number;
       name: string;
       slug: string;
+      default?: boolean;
     }>;
   }>;
   variations: Array<{
     id: number;
     attributes: Array<{
       name: string;
-      value: string;
+      value: string | null; // null when any value will do
     }>;
   }>;
   grouped_products: unknown[];

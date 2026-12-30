@@ -31,6 +31,10 @@ export class AdminProductService extends BaseService {
 
   /**
    * List products
+   *
+   * A search by SKU, MPN or `global_unique_id` also finds variations. Those are
+   * not typed: their `attributes[]` have an `option` instead of `options`. Use
+   * `listVariations()` for typed variations.
    */
   list(
     params?: AdminProductQueryParams,
@@ -124,6 +128,8 @@ export class AdminProductService extends BaseService {
 
   /**
    * Batch create/update/delete products
+   *
+   * The response only has the operations that were sent.
    */
   async batch(
     operations: {
@@ -134,17 +140,17 @@ export class AdminProductService extends BaseService {
     options?: RequestOptions
   ): Promise<
     ApiResult<{
-      create: AdminProduct[];
-      update: AdminProduct[];
-      delete: AdminProduct[];
+      create?: AdminProduct[];
+      update?: AdminProduct[];
+      delete?: AdminProduct[];
     }>
   > {
     const url = `/${this.endpoint}/batch`;
     const { data, error } = await this.http.post<
       {
-        create: AdminProduct[];
-        update: AdminProduct[];
-        delete: AdminProduct[];
+        create?: AdminProduct[];
+        update?: AdminProduct[];
+        delete?: AdminProduct[];
       },
       typeof operations
     >(url, operations, options);

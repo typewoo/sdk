@@ -1,0 +1,112 @@
+name: live-oldest
+
+# Runs the live suites against the oldest WooCommerce version we support. CI
+# runs them against the latest, so without this a field that only newer
+# versions send could be typed as always present.
+#
+# A failure opens (or updates) one tracking issue; the next clean run closes it.
+
+on:
+  schedule:
+    - cron: '0 7 * * 1' # Weekly Monday 07:00 UTC, after types-sync
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-oldest
+  cancel-in-progress: false
+
+jobs:
+  # Runs WordPress/WooCommerce code downloaded from upstream: read-only access.
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.window.outputs.oldest }}
+      # Empty when the job stopped before the tests ended.
+      result: ${{ steps.result.outputs.result }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: window
+        run: echo "oldest=$(jq -r '.versions[0]' scripts/types-sync/support-window.json)" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Boot WP + WC
+        env:
+          WOO_COMMERCE_VERSION: ${{ steps.window.outputs.oldest }}
+        run: pnpm wp:env:up
+
+      - name: Integration tests
+        id: integration
+        continue-on-error: true
+        run: cd packages/core && npx vitest run src/lib/tests/integration
+      - name: Flow tests
+        id: flow
+        continue-on-error: true
+        run: cd packages/core && npx vitest run src/lib/tests/flow
+      - name: What the live tests did not reach
+        id: responses
+        continue-on-error: true
+        run: pnpm types:sync:responses
+
+      - name: Result
+        id: result
+        env:
+          PASSED: ${{ steps.integration.outcome == 'success' && steps.flow.outcome == 'success' && steps.responses.outcome == 'success' }}
+        run: |
+          if [ "$PASSED" = true ]; then
+            echo "result=passed" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=failed" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+  track:
+    needs: live
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.live.outputs.version }}
+      # Without a result the run broke before the end, e.g. the store did not start.
+      RESULT: ${{ needs.live.outputs.result || 'incomplete' }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Open, update or close the tracking issue
+        run: |
+          gh label create "types-sync"  --color "0075ca" --description "Type synchronisation" --force
+          gh label create "live-oldest" --color "e4e669" --description "Live tests fail on the oldest supported WooCommerce" --force
+
+          existing=$(gh issue list --label "types-sync" --label "live-oldest" \
+            --state open --json number --jq ".[0].number // empty")
+
+          if [ "$RESULT" = passed ]; then
+            [ -z "$existing" ] && exit 0
+            gh issue close "$existing" --reason completed \
+              --comment "The live tests pass against WooCommerce \`$VERSION\` ([run]($RUN_URL))."
+            exit 0
+          fi
+
+          if [ "$RESULT" = failed ]; then
+            title="Live tests fail on WooCommerce $VERSION"
+            body="The live suites or \`pnpm types:sync:responses\` fail against WooCommerce \`$VERSION\`, the oldest version we support. See the [run]($RUN_URL)."
+          else
+            title="Live tests did not run on the oldest supported WooCommerce"
+            body="The weekly run stopped before the live tests ended, e.g. because the store did not start, so nothing was checked. See the [run]($RUN_URL)."
+          fi
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --title "$title" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body" \
+              --label "types-sync" --label "live-oldest"
+          fi

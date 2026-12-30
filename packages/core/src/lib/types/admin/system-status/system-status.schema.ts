@@ -111,9 +111,13 @@ export const AdminSystemStatusSchema = z.looseObject({
       gzip_enabled: z.boolean().describe('Is GZip enabled?'),
       mbstring_enabled: z.boolean().describe('Is mbstring enabled?'),
       remote_post_successful: z.boolean().describe('Remote POST successful?'),
-      remote_post_response: z.string().describe('Remote POST response.'),
+      remote_post_response: z
+        .union([z.string(), z.number()])
+        .describe('Remote POST response.'),
       remote_get_successful: z.boolean().describe('Remote GET successful?'),
-      remote_get_response: z.string().describe('Remote GET response.'),
+      remote_get_response: z
+        .union([z.string(), z.number()])
+        .describe('Remote GET response.'),
     })
     .describe('Environment.'),
   database: z

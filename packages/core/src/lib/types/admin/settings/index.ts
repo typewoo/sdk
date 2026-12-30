@@ -12,6 +12,7 @@ schemaRegistry.add(AdminSettingSchema, {
   surface: 'admin',
   route: '/wc/v3/settings/(?P<group_id>[\\w-]+)',
   kind: 'response',
+  alsoAt: ['/wc/v3/settings/(?P<group_id>[\\w-]+)/(?P<id>[\\w-]+)'],
 });
 schemaRegistry.add(AdminSettingUpdateRequestSchema, {
   surface: 'admin',

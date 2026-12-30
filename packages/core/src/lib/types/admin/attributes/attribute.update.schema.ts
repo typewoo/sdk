@@ -11,7 +11,7 @@ export const AdminProductAttributeUpdateRequestSchema = z.looseObject({
     .describe(
       'An alphanumeric identifier for the resource unique to its type.'
     ),
-  type: z.enum(['select']).optional().describe('Type of attribute.'),
+  type: z.string().optional().describe('Type of attribute.'),
   order_by: z
     .enum(['menu_order', 'name', 'name_num', 'id'])
     .optional()

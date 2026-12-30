@@ -11,6 +11,7 @@ schemaRegistry.add(AdminTaxSchema, {
   surface: 'admin',
   route: '/wc/v3/taxes',
   kind: 'response',
+  alsoAt: ['/wc/v3/taxes/(?P<id>[\\d]+)'],
 });
 schemaRegistry.add(AdminTaxCreateRequestSchema, {
   surface: 'admin',

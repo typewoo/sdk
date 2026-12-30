@@ -36,6 +36,7 @@
     "wp:plugin:check:verbose": "docker compose -f infra/wordpress/docker-compose.yml run --rm -e SKIP_WP_SETUP=1 wpcli wp plugin check typewoo --format=table --severity=info",
     "types:sync:capture": "node scripts/types-sync/cli.mjs capture",
     "types:sync:check": "node scripts/types-sync/cli.mjs check",
+    "types:sync:responses": "node scripts/types-sync/cli.mjs responses",
     "types:sync:routes": "node scripts/types-sync/cli.mjs list-routes",
     "types:sync:local": "node scripts/types-sync/cli.mjs capture --base-url http://localhost:8080 --wc-version local && node scripts/types-sync/cli.mjs check --wc-version local --no-coverage-check",
     "types:sync:all": "node scripts/types-sync/sync-all.mjs",

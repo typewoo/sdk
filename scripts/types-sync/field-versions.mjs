@@ -8,10 +8,12 @@
  * or goes within the window without saying so is reported too.
  */
 
+import { findSchemaBug } from './reconcile.mjs';
+
 const VERSION_RE = /^\d+\.\d+(\.\d+)?$/;
 
 /** Numeric compare; missing parts count as 0, so '11.2' equals '11.2.0'. */
-function compareVersions(a, b) {
+export function compareVersions(a, b) {
   const pa = a.split('.').map(Number);
   const pb = b.split('.').map(Number);
   for (let i = 0; i < 3; i++) {
@@ -42,8 +44,8 @@ export function checkFieldVersions({ entry, sdkFields, upstreamByVersion }) {
 
   for (const [path, { since, removedIn }] of Object.entries(sdkFields)) {
     const declared = since !== undefined || removedIn !== undefined;
-    const report = (extra) =>
-      drifts.push({
+    const report = (extra) => {
+      const drift = {
         surface: entry.surface,
         route: entry.route,
         kind: entry.kind,
@@ -54,7 +56,14 @@ export function checkFieldVersions({ entry, sdkFields, upstreamByVersion }) {
         severity: declared ? 'error' : 'warn',
         sdk: { since: since ?? null, removedIn: removedIn ?? null },
         ...extra,
-      });
+      };
+      const schemaBug = findSchemaBug(entry, drift);
+      if (schemaBug) {
+        drift.severity = 'info';
+        drift.provenance = { acked: true, schemaBug: schemaBug.reason };
+      }
+      drifts.push(drift);
+    };
 
     if ([since, removedIn].some((v) => v !== undefined && !isVersion(v))) {
       report({ upstream: { error: 'not a version like "11.2"' } });

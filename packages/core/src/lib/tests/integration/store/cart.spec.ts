@@ -12,9 +12,14 @@ beforeAll(async () => {
   sdk = createTypewoo({ baseUrl: getWpUrl() });
 
   // Grab a published purchasable product to use in cart operations
-  const result = await sdk.store.products.list({ per_page: 5 });
+  // Oldest first: other suites create and delete products meanwhile.
+  const result = await sdk.store.products.list({
+    per_page: 5,
+    orderby: 'id',
+    order: 'asc',
+  });
   const purchasable = result.data?.find(
-    (p) => p.is_purchasable && !p.sold_individually
+    (p) => p.is_purchasable && !p.has_options && !p.sold_individually
   );
   firstProductId = purchasable?.id ?? 0;
 });

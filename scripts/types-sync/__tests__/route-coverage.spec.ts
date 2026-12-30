@@ -13,6 +13,7 @@ import {
   loadRouteAllowlist,
   loadParamAllowlist,
   computeParamCoverage,
+  computeResponseCoverage,
   computeRouteCoverage,
 } from '../route-coverage.mjs';
 
@@ -295,5 +296,44 @@ describe('computeParamCoverage', () => {
       ])
     ).toEqual([]);
     expect(found([])).toEqual([]);
+  });
+});
+
+describe('computeResponseCoverage', () => {
+  const ORDER = '/wc/v3/orders/(?P<id>[\\d]+)';
+  const snapshot = { surfaces: { admin: { [ORDER]: {} } } };
+
+  it('reports a route that only has a schema for its request', () => {
+    const drifts = computeResponseCoverage(snapshot, [
+      { surface: 'admin', route: ORDER, kind: 'request' },
+      { surface: 'admin', route: ORDER, kind: 'query' },
+    ]);
+    expect(drifts).toEqual([
+      {
+        surface: 'admin',
+        route: ORDER,
+        kind: 'response',
+        field: '<endpoint>',
+        driftKind: 'response-missing-sdk',
+        severity: 'error',
+        sdk: null,
+        upstream: null,
+      },
+    ]);
+  });
+
+  it('accepts a route with a response schema', () => {
+    const drifts = computeResponseCoverage(snapshot, [
+      { surface: 'admin', route: ORDER, kind: 'request' },
+      { surface: 'admin', route: ORDER, kind: 'response' },
+    ]);
+    expect(drifts).toEqual([]);
+  });
+
+  it('leaves routes WC no longer has to the field diff', () => {
+    const drifts = computeResponseCoverage(snapshot, [
+      { surface: 'admin', route: '/wc/v3/gone', kind: 'request' },
+    ]);
+    expect(drifts).toEqual([]);
   });
 });

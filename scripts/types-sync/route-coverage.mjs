@@ -1,9 +1,7 @@
 /**
- * Route-coverage check. Detects upstream routes the SDK does not model.
- *
- * Pairs with the registry-completeness test (which enforces SDK→upstream
- * mapping). This module enforces the reverse direction: every upstream route
- * must be either registered in schema-map.ts or explicitly allowlisted.
+ * Coverage checks. The field diff only sees what is registered; these find what
+ * is not: upstream routes the SDK does not model, and the parameters and
+ * responses of registered routes that nothing compares.
  */
 
 import { readFileSync } from 'node:fs';
@@ -184,6 +182,42 @@ export function computeParamCoverage(snapshot, registry, allowlist) {
     }
   }
   return drifts;
+}
+
+/**
+ * Report registered routes whose response nothing compares. Like parameters, a
+ * missing response schema would otherwise be hidden by any other schema that
+ * is registered for the route.
+ *
+ * There is no allowlist: when WC publishes nothing usable, register the schema
+ * with `noUpstreamSchema` or `wrongUpstreamSchema` and a reason.
+ *
+ * @param {object} snapshot The captured upstream snapshot
+ * @param {Array<{surface: string, route: string, kind: string}>} registry
+ * @returns {Array<object>} Drift records
+ */
+export function computeResponseCoverage(snapshot, registry) {
+  const key = (e) => `${e.surface}|${e.route}`;
+  const withResponse = new Set(
+    registry.filter((e) => e.kind === 'response').map(key)
+  );
+  const missing = new Map(
+    registry
+      .filter((e) => !withResponse.has(key(e)))
+      // A route WC no longer has is reported as `route-missing-upstream`.
+      .filter((e) => snapshot?.surfaces?.[e.surface]?.[e.route])
+      .map((e) => [key(e), e])
+  );
+  return [...missing.keys()].sort().map((k) => ({
+    surface: missing.get(k).surface,
+    route: missing.get(k).route,
+    kind: 'response',
+    field: '<endpoint>',
+    driftKind: 'response-missing-sdk',
+    severity: 'error',
+    sdk: null,
+    upstream: null,
+  }));
 }
 
 /**

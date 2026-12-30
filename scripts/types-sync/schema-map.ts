@@ -34,11 +34,22 @@ export interface SchemaMapEntry extends RouteMeta {
   zod: ZodType;
 }
 
+/** Every exported schema, registered or not, by its export name. */
+export const SCHEMAS = new Map<string, ZodType>(
+  [adminTypes, storeTypes, analyticsTypes].flatMap((mod) =>
+    Object.entries(mod).filter(
+      (entry): entry is [string, ZodType] => entry[1] instanceof ZodType
+    )
+  )
+);
+
 function buildSchemaMap(): SchemaMapEntry[] {
-  // Build a ZodType → export-name lookup from barrel exports.
+  // Build a ZodType → export-name lookup from barrel exports. Sorted, because
+  // the CLI (jiti) and Vitest list a module's exports in a different order.
   const names = new Map<ZodType, string>();
   for (const mod of [adminTypes, storeTypes, analyticsTypes]) {
-    for (const [name, value] of Object.entries(mod)) {
+    for (const name of Object.keys(mod).sort()) {
+      const value: unknown = mod[name as keyof typeof mod];
       if (value instanceof ZodType && !names.has(value)) {
         names.set(value, name);
       }

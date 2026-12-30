@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createTypewoo } from '../../../../index.js';
 import type { TypewooClient } from '../../../../index.js';
-import { AdminProductAttributeSchema } from '../../../types/admin/attributes/attribute.schema.js';
+import { AdminProductAttributeEntitySchema } from '../../../types/admin/attributes/attribute.schema.js';
 import { AdminProductAttributeTermSchema } from '../../../types/admin/attributes/attribute-term.schema.js';
 import {
   getWpUrl,
@@ -47,7 +47,7 @@ describe('Admin Product Attribute — integration', () => {
     expect(Array.isArray(result.data)).toBe(true);
 
     for (const item of result.data ?? []) {
-      const parsed = AdminProductAttributeSchema.safeParse(item);
+      const parsed = AdminProductAttributeEntitySchema.safeParse(item);
       expect(
         parsed.success,
         `item safeParse failed: ${JSON.stringify(parsed.error?.issues)}`
@@ -65,7 +65,7 @@ describe('Admin Product Attribute — integration', () => {
       `unexpected error: ${error?.code} — ${error?.message}`
     ).toBeUndefined();
 
-    const parsed = AdminProductAttributeSchema.safeParse(data);
+    const parsed = AdminProductAttributeEntitySchema.safeParse(data);
     expect(
       parsed.success,
       `safeParse failed: ${JSON.stringify(parsed.error?.issues)}`
@@ -85,7 +85,7 @@ describe('Admin Product Attribute — integration', () => {
       `unexpected error: ${error?.code} — ${error?.message}`
     ).toBeUndefined();
 
-    const parsed = AdminProductAttributeSchema.safeParse(data);
+    const parsed = AdminProductAttributeEntitySchema.safeParse(data);
     expect(
       parsed.success,
       `safeParse failed: ${JSON.stringify(parsed.error?.issues)}`

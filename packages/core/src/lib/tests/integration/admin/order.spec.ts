@@ -9,6 +9,7 @@ import {
   getAdminUser,
   getAdminAppPassword,
 } from '../../helpers/integration-config.js';
+import { storeHasVersion } from '../../helpers/live-clients.js';
 
 let sdk: TypewooClient;
 let createdOrderId = 0;
@@ -44,13 +45,18 @@ afterAll(async () => {
 
 describe('Admin Order — integration', () => {
   it('lists orders and validates schema per item with pagination', async () => {
-    const result = await sdk.admin.orders.list({ per_page: 5 });
+    // Only its own order: WooCommerce fails when an order on the page is deleted
+    // while it reads the list, and other specs delete theirs at the same time.
+    const result = await sdk.admin.orders.list({
+      include: [createdOrderId],
+      per_page: 5,
+    });
 
     expect(
       result.error,
       `unexpected error: ${result.error?.code}`
     ).toBeUndefined();
-    expect(Array.isArray(result.data)).toBe(true);
+    expect(result.data?.map((order) => order.id)).toEqual([createdOrderId]);
 
     for (const item of result.data ?? []) {
       const parsed = AdminOrderSchema.safeParse(item);
@@ -139,7 +145,7 @@ describe('Admin Order — integration', () => {
     expect(data?.id).toBe(createdNoteId);
   });
 
-  it('lists the order notes in pages', async () => {
+  it('lists the order notes', async () => {
     const { error: createError } = await sdk.admin.orders.createNote(
       createdOrderId,
       { note: 'Second integration test note' }
@@ -149,8 +155,12 @@ describe('Admin Order — integration', () => {
     const all = await sdk.admin.orders.listNotes(createdOrderId);
     expect(all.error).toBeUndefined();
     expect(all.data?.length).toBeGreaterThanOrEqual(2);
+  });
 
-    // Pagination needs WooCommerce 11.4+, which the test environment runs.
+  it('lists the order notes in pages', async ({ skip }) => {
+    skip(!(await storeHasVersion('11.4')), 'notes have pages since 11.4');
+
+    const all = await sdk.admin.orders.listNotes(createdOrderId);
     const first = await sdk.admin.orders.listNotes(createdOrderId, {
       page: 1,
       per_page: 1,

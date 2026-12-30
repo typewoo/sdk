@@ -70,18 +70,6 @@ export const AdminRefundSchema = z.looseObject({
     .array(AdminRefundFeeLineSchema)
     .optional()
     .describe('Fee lines data.'),
-  api_refund: z
-    .boolean()
-    .default(true)
-    .optional()
-    .describe(
-      'When true, the payment gateway API is used to generate the refund.'
-    ),
-  api_restock: z
-    .boolean()
-    .default(true)
-    .optional()
-    .describe('When true, refunded items are restocked.'),
   _links: z.object({
     self: z.array(z.object({ href: z.string() })),
     collection: z.array(z.object({ href: z.string() })),

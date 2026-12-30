@@ -61,20 +61,33 @@ export type AnalyticsProductsStatsResponse = z.infer<
 >;
 
 /**
- * Extended info for a product detail row
+ * Extended info for a product detail row, sent with `extended_info: true`.
+ * A deleted product only has a `name`.
  */
-export const AnalyticsProductExtendedInfoSchema = z.object({
-  name: z.string().optional(),
-  price: z.number().optional(),
-  image: z.string().optional(),
-  permalink: z.string().optional(),
-  category_ids: z.array(z.number()).optional(),
-  stock_status: z.string().optional(),
-  stock_quantity: z.number().nullable().optional(),
-  manage_stock: z.boolean().optional(),
-  low_stock_amount: z.number().nullable().optional(),
-  variations: z.array(z.number()).optional(),
-  sku: z.string().optional(),
+export const AnalyticsProductExtendedInfoSchema = z.looseObject({
+  name: z.string().optional().describe('Product name.'),
+  price: z.number().optional().describe('Product price.'),
+  image: z.string().optional().describe('Product image, as an HTML tag.'),
+  permalink: z.string().optional().describe('Product link.'),
+  stock_status: z.string().optional().describe('Product inventory status.'),
+  stock_quantity: z
+    .number()
+    .optional()
+    .describe('Product inventory quantity. 0 when stock is not managed.'),
+  manage_stock: z.boolean().optional().describe('Whether stock is managed.'),
+  low_stock_amount: z
+    .number()
+    .optional()
+    .describe('Product inventory threshold for low stock.'),
+  category_ids: z
+    .array(z.number())
+    .optional()
+    .describe('Product category IDs.'),
+  variations: z
+    .array(z.number())
+    .optional()
+    .describe('Product variations IDs. Only for a variable product.'),
+  sku: z.string().optional().describe('Product SKU.'),
 });
 export type AnalyticsProductExtendedInfo = z.infer<
   typeof AnalyticsProductExtendedInfoSchema
@@ -88,6 +101,8 @@ export const AnalyticsProductSchema = z.looseObject({
   items_sold: z.number().describe('Number of items sold.'),
   net_revenue: z.number().describe('Total Net sales of all items sold.'),
   orders_count: z.number().describe('Number of orders product appeared in.'),
-  extended_info: z.record(z.string(), z.unknown()).optional(),
+  extended_info: AnalyticsProductExtendedInfoSchema.optional().describe(
+    'Empty unless requested with `extended_info`.'
+  ),
 });
 export type AnalyticsProduct = z.infer<typeof AnalyticsProductSchema>;

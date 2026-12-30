@@ -25,7 +25,6 @@ export const AdminCustomerSchema = z.looseObject({
   last_name: z.string().optional().describe('Customer last name.'),
   role: z.string().describe('Customer role.'),
   username: z.string().optional().describe('Customer login name.'),
-  password: z.string().optional().describe('Customer password.'),
   billing: AdminCustomerAddress.optional().describe(
     'List of billing address data.'
   ),

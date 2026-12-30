@@ -16,6 +16,7 @@ schemaRegistry.add(AdminShippingZoneSchema, {
   surface: 'admin',
   route: '/wc/v3/shipping/zones',
   kind: 'response',
+  alsoAt: ['/wc/v3/shipping/zones/(?P<id>[\\d]+)'],
 });
 schemaRegistry.add(AdminShippingZoneCreateRequestSchema, {
   surface: 'admin',
@@ -59,6 +60,9 @@ schemaRegistry.add(AdminShippingZoneMethodSchema, {
   surface: 'admin',
   route: '/wc/v3/shipping/zones/(?P<zone_id>[\\d]+)/methods',
   kind: 'response',
+  alsoAt: [
+    '/wc/v3/shipping/zones/(?P<zone_id>[\\d]+)/methods/(?P<instance_id>[\\d]+)',
+  ],
   knownSchemaBugs: [
     {
       field: 'settings',

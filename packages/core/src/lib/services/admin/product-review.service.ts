@@ -6,6 +6,8 @@ import {
   AdminProductReviewQueryParams,
   AdminProductReview,
   AdminProductReviewCreateRequest,
+  AdminProductReviewDeleted,
+  AdminProductReviewDeleteResponse,
   AdminProductReviewUpdateRequest,
 } from '../../types/index.js';
 import { RequestOptions } from '../../types/request.js';
@@ -101,23 +103,38 @@ export class AdminProductReviewService extends BaseService {
   /**
    * Delete a product review
    */
+  delete(
+    id: number,
+    force?: false,
+    options?: RequestOptions
+  ): Promise<ApiResult<AdminProductReview>>;
+  delete(
+    id: number,
+    force: true,
+    options?: RequestOptions
+  ): Promise<ApiResult<AdminProductReviewDeleted>>;
+  delete(
+    id: number,
+    force?: boolean,
+    options?: RequestOptions
+  ): Promise<ApiResult<AdminProductReviewDeleteResponse>>;
   async delete(
     id: number,
     force = false,
     options?: RequestOptions
-  ): Promise<ApiResult<AdminProductReview>> {
+  ): Promise<ApiResult<AdminProductReviewDeleteResponse>> {
     const query = qs.stringify({ force }, { encodeValuesOnly: true });
     const url = `/${this.endpoint}/${id}?${query}`;
-    const { data, error } = await this.http.delete<AdminProductReview>(
-      url,
-      options
-    );
+    const { data, error } =
+      await this.http.delete<AdminProductReviewDeleteResponse>(url, options);
 
     return { data, error };
   }
 
   /**
    * Batch create/update/delete product reviews
+   *
+   * The response only has the operations that were sent.
    */
   async batch(
     operations: {
@@ -128,17 +145,17 @@ export class AdminProductReviewService extends BaseService {
     options?: RequestOptions
   ): Promise<
     ApiResult<{
-      create: AdminProductReview[];
-      update: AdminProductReview[];
-      delete: AdminProductReview[];
+      create?: AdminProductReview[];
+      update?: AdminProductReview[];
+      delete?: AdminProductReviewDeleted[];
     }>
   > {
     const url = `/${this.endpoint}/batch`;
     const { data, error } = await this.http.post<
       {
-        create: AdminProductReview[];
-        update: AdminProductReview[];
-        delete: AdminProductReview[];
+        create?: AdminProductReview[];
+        update?: AdminProductReview[];
+        delete?: AdminProductReviewDeleted[];
       },
       typeof operations
     >(url, operations, options);

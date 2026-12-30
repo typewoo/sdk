@@ -8,8 +8,13 @@ import {
   AdminProductVariationUpdateRequestSchema,
   AdminProductVariationQueryParamsSchema,
   AdminProductVariationGenerateRequestSchema,
+  AdminProductVariationGenerateResponseSchema,
 } from './product-variation.schema.js';
-import { AdminProductDuplicateRequestSchema } from './product-duplicate.schema.js';
+import { AdminProductCustomFieldNameSchema } from './product-custom-field-name.schema.js';
+import {
+  AdminProductDuplicateRequestSchema,
+  AdminProductDuplicateResponseSchema,
+} from './product-duplicate.schema.js';
 import { AdminProductCreateRequestSchema } from './product.create.schema.js';
 import { AdminProductUpdateRequestSchema } from './product.update.schema.js';
 import {
@@ -29,6 +34,7 @@ schemaRegistry.add(AdminProductSchema, {
   surface: 'admin',
   route: '/wc/v3/products',
   kind: 'response',
+  alsoAt: ['/wc/v3/products/(?P<id>[\\d]+)'],
   // WC JSON Schema declares these as non-nullable, but the live API returns
   // null for non-sale products (date_on_sale_*) and products without stock
   // management enabled (stock_quantity).
@@ -40,6 +46,12 @@ schemaRegistry.add(AdminProductSchema, {
     'stock_quantity',
   ],
   knownSchemaBugs: [SHIPPING_CLASS_ID_BUG],
+  undocumented: [
+    'attributes[].slug',
+    'images[].srcset',
+    'images[].sizes',
+    'images[].thumbnail',
+  ],
 });
 schemaRegistry.add(AdminProductCreateRequestSchema, {
   surface: 'admin',
@@ -82,7 +94,12 @@ schemaRegistry.add(AdminProductVariationSchema, {
     'image',
   ],
   // Returned by the live API but missing from WC's variation schema.
-  undocumented: ['name', 'date_created_gmt', 'date_modified_gmt'],
+  undocumented: [
+    'name',
+    'date_created_gmt',
+    'date_modified_gmt',
+    'attributes[].slug',
+  ],
   knownSchemaBugs: [
     SHIPPING_CLASS_ID_BUG,
     {
@@ -130,14 +147,32 @@ schemaRegistry.add(AdminProductVariationGenerateRequestSchema, {
       driftKinds: ['missing-in-sdk'],
     })),
 });
-// Only the request is registered for /duplicate: WC publishes the REST
-// product schema as its response, but the handler returns the raw
-// WC_Product::get_data() array (see AdminProductDuplicateResponseSchema).
+schemaRegistry.add(AdminProductVariationGenerateResponseSchema, {
+  surface: 'admin',
+  route: '/wc/v3/products/(?P<product_id>[\\d]+)/variations/generate',
+  kind: 'response',
+  wrongUpstreamSchema:
+    'WC publishes the variation schema, but responds with { count, deleted_count }.',
+});
 schemaRegistry.add(AdminProductDuplicateRequestSchema, {
   surface: 'admin',
   route: '/wc/v3/products/(?P<id>[\\d]+)/duplicate',
   kind: 'request',
   method: 'POST',
+});
+schemaRegistry.add(AdminProductDuplicateResponseSchema, {
+  surface: 'admin',
+  route: '/wc/v3/products/(?P<id>[\\d]+)/duplicate',
+  kind: 'response',
+  wrongUpstreamSchema:
+    'WC publishes the REST product schema, but responds with the raw WC_Product::get_data() array.',
+});
+schemaRegistry.add(AdminProductCustomFieldNameSchema, {
+  surface: 'admin',
+  route: '/wc/v3/products/custom-fields/names',
+  kind: 'response',
+  noUpstreamSchema:
+    'WC publishes an empty schema for this route, but responds with a list of names.',
 });
 schemaRegistry.add(AdminProductCustomFieldNameQueryParamsSchema, {
   surface: 'admin',
@@ -148,6 +183,7 @@ schemaRegistry.add(AdminProductCustomFieldNameQueryParamsSchema, {
 
 export * from './product.schema.js';
 export * from './product-variation.schema.js';
+export * from './product-custom-field-name.schema.js';
 export * from './product-duplicate.schema.js';
 export * from './product.create.schema.js';
 export * from './product.update.schema.js';

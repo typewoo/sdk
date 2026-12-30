@@ -116,6 +116,8 @@ export class AdminTaxService extends BaseService {
 
   /**
    * Batch create/update/delete taxes
+   *
+   * The response only has the operations that were sent.
    */
   async batch(
     operations: {
@@ -126,17 +128,17 @@ export class AdminTaxService extends BaseService {
     options?: RequestOptions
   ): Promise<
     ApiResult<{
-      create: AdminTax[];
-      update: AdminTax[];
-      delete: AdminTax[];
+      create?: AdminTax[];
+      update?: AdminTax[];
+      delete?: AdminTax[];
     }>
   > {
     const url = `/${this.endpoint}/batch`;
     const { data, error } = await this.http.post<
       {
-        create: AdminTax[];
-        update: AdminTax[];
-        delete: AdminTax[];
+        create?: AdminTax[];
+        update?: AdminTax[];
+        delete?: AdminTax[];
       },
       typeof operations
     >(url, operations, options);

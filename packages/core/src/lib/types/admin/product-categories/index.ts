@@ -8,6 +8,7 @@ schemaRegistry.add(AdminTaxonomyCategorySchema, {
   surface: 'admin',
   route: '/wc/v3/products/categories',
   kind: 'response',
+  alsoAt: ['/wc/v3/products/categories/(?P<id>[\\d]+)'],
   // WC JSON Schema declares image as non-nullable, but the live API returns
   // null when no image has been assigned to the category.
   knownNullable: ['image'],

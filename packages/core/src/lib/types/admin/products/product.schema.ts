@@ -5,6 +5,7 @@ import {
 } from './customs.fields.js';
 import {
   AdminProductMetaData,
+  AdminProductBaseImage,
   AdminProductImage,
   AdminProductDimensions,
 } from './product.js';
@@ -48,6 +49,10 @@ export type AdminProductBrand = z.infer<typeof AdminProductBrandSchema>;
 export const AdminProductAttributeSchema = z.looseObject({
   id: z.number(),
   name: z.string(),
+  slug: z
+    .string()
+    .optional()
+    .describe('Attribute taxonomy, or the name of a custom attribute.'),
   position: z.number(),
   visible: z.boolean(),
   variation: z.boolean(),
@@ -92,6 +97,19 @@ export const AdminProductDefaultAttributeSchema = z.looseObject({
   name: z.string(),
   option: z.string(),
 });
+
+/** Attribute of a variation, with the option it stands for. */
+export const AdminProductVariationAttributeSchema =
+  AdminProductDefaultAttributeSchema.extend({
+    slug: z
+      .string()
+      .optional()
+      .describe('Attribute taxonomy, or the name of a custom attribute.'),
+  });
+
+export type AdminProductVariationAttribute = z.infer<
+  typeof AdminProductVariationAttributeSchema
+>;
 
 export type AdminProductDefaultAttribute = z.infer<
   typeof AdminProductDefaultAttributeSchema
@@ -475,7 +493,7 @@ export const AdminProductVariationSchema = z.looseObject({
   ),
   shipping_class: z.string().optional().describe('Shipping class slug.'),
   shipping_class_id: z.number().describe('Shipping class ID.'),
-  image: AdminProductImage.nullable()
+  image: AdminProductBaseImage.nullable()
     .optional()
     .describe('Variation image data (`null` when the variation has none).'),
   gallery_image_ids: z.array(z.number()).optional().meta({
@@ -484,7 +502,7 @@ export const AdminProductVariationSchema = z.looseObject({
     since: '11.1',
   }),
   attributes: z
-    .array(AdminProductDefaultAttributeSchema)
+    .array(AdminProductVariationAttributeSchema)
     .optional()
     .describe('List of attributes.'),
   menu_order: z

@@ -53,12 +53,25 @@ export type RouteMeta = {
    */
   knownSchemaBugs?: { field: string; reason: string; driftKinds?: string[] }[];
   /**
-   * Set (with the reason) when WC publishes no schema for this endpoint, so
-   * the SDK schema is hand-written and can't be compared. Without it, a
-   * missing upstream schema is reported as a warning because it usually
-   * means the route, kind or method here is wrong.
+   * Set (with the reason) when WC publishes no schema for this endpoint, or an
+   * empty one, so the SDK schema is hand-written and can't be compared.
+   * Without it, a missing upstream schema is reported as a warning because it
+   * usually means the route, kind or method here is wrong. Reported as stale
+   * once WC publishes a schema.
    */
   noUpstreamSchema?: string;
+  /**
+   * Set (with the reason) when WC publishes a schema that describes something
+   * else than what the endpoint returns, e.g. `/products/{id}/duplicate`. For
+   * single wrong fields use `knownSchemaBugs`. Reported as stale once the
+   * published schema matches.
+   */
+  wrongUpstreamSchema?: string;
+  /**
+   * Calls that answer without a body (204), on a `response` entry, each as
+   * `<method> <route>`. The live tests fail if one does send something.
+   */
+  noBody?: `${HttpMethod} ${string}`[];
   /**
    * Other routes that use this schema unchanged, e.g. the single-item route
    * of a collection's response (`/products/(?P<id>[\d]+)`). Each is checked

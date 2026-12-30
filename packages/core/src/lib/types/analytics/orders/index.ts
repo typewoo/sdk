@@ -2,6 +2,8 @@ import { schemaRegistry } from '../../schema-registry.js';
 import {
   ANALYTICS_STATS_INTERVAL_ID_BUG,
   ANALYTICS_STATS_SEGMENT_LABEL_FIELDS,
+  analyticsStatsFieldPaths,
+  notInSegments,
 } from '../stats.shared.js';
 import {
   AnalyticsOrderSchema,
@@ -16,6 +18,8 @@ schemaRegistry.add(AnalyticsOrderSchema, {
   surface: 'analytics',
   route: '/wc-analytics/reports/orders',
   kind: 'response',
+  // WC does not say what is in `extended_info`.
+  undocumented: ['parent_id', 'date', 'total_sales', 'extended_info'],
 });
 schemaRegistry.add(AnalyticsOrdersListQueryParamsSchema, {
   surface: 'analytics',
@@ -27,8 +31,20 @@ schemaRegistry.add(AnalyticsOrdersStatsResponseSchema, {
   surface: 'analytics',
   route: '/wc-analytics/reports/orders/stats',
   kind: 'response',
-  undocumented: ANALYTICS_STATS_SEGMENT_LABEL_FIELDS,
-  knownSchemaBugs: [ANALYTICS_STATS_INTERVAL_ID_BUG],
+  undocumented: [
+    ...ANALYTICS_STATS_SEGMENT_LABEL_FIELDS,
+    ...analyticsStatsFieldPaths([
+      'gross_sales',
+      'total_sales',
+      'refunds',
+      'taxes',
+      'shipping',
+    ]),
+  ],
+  knownSchemaBugs: [
+    ANALYTICS_STATS_INTERVAL_ID_BUG,
+    ...notInSegments('products'),
+  ],
 });
 schemaRegistry.add(AnalyticsOrdersStatsQueryParamsSchema, {
   surface: 'analytics',

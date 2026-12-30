@@ -1,4 +1,5 @@
 import { schemaRegistry } from '../../schema-registry.js';
+import { requestOnlyFields } from '../../known-schema-bugs.js';
 import { AdminRefundSchema } from './refund.schema.js';
 import { AdminRefundCreateRequestSchema } from './refund.create.schema.js';
 import { AdminRefundQueryParamsSchema } from './refund.query.schema.js';
@@ -22,6 +23,9 @@ schemaRegistry.add(AdminRefundSchema, {
     'line_items[].global_unique_id',
     'line_items[].image',
     'line_items[].parent_name',
+    'shipping_lines[].tax_status',
+    'shipping_lines[].taxes[].subtotal',
+    'fee_lines[].amount',
     // ...and the formatted meta WC adds to every item's meta_data.
     ...['line_items', 'tax_lines', 'shipping_lines', 'fee_lines'].flatMap(
       (line) => [
@@ -33,6 +37,7 @@ schemaRegistry.add(AdminRefundSchema, {
   // WC's v3 schema adds these refund inputs to the response items, but the
   // live API never returns them.
   knownSchemaBugs: [
+    ...requestOnlyFields('api_refund', 'api_restock'),
     ...[
       'line_items[].refund_total',
       'line_items[].taxes[].refund_total',

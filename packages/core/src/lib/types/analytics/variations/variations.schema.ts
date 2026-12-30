@@ -59,26 +59,38 @@ export type AnalyticsVariationsStatsResponse = z.infer<
 >;
 
 /**
- * Extended info for a variation detail row
+ * Extended info for a variation detail row, sent with `extended_info: true`.
  */
-export const AnalyticsVariationExtendedInfoSchema = z.object({
-  name: z.string().optional(),
-  image: z.string().optional(),
-  permalink: z.string().optional(),
-  price: z.number().optional(),
-  sku: z.string().optional(),
-  stock_status: z.string().optional(),
-  stock_quantity: z.number().nullable().optional(),
-  low_stock_amount: z.number().nullable().optional(),
+export const AnalyticsVariationExtendedInfoSchema = z.looseObject({
+  deleted: z
+    .boolean()
+    .optional()
+    .describe('True when the variation and its product were deleted.'),
+  name: z.string().optional().describe('Product name.'),
+  price: z.number().optional().describe('Product price.'),
+  image: z.string().optional().describe('Product image, as an HTML tag.'),
+  permalink: z.string().optional().describe('Product link.'),
+  stock_status: z.string().optional().describe('Product inventory status.'),
+  stock_quantity: z
+    .number()
+    .nullable()
+    .optional()
+    .describe('Product inventory quantity, or null when not managed.'),
+  low_stock_amount: z
+    .number()
+    .optional()
+    .describe('Product inventory threshold for low stock.'),
+  sku: z.string().optional().describe('Product SKU.'),
   attributes: z
     .array(
-      z.object({
-        id: z.number(),
-        name: z.string(),
-        option: z.string(),
+      z.looseObject({
+        id: z.number().describe('Attribute ID. 0 for a custom attribute.'),
+        name: z.string().describe('Attribute name.'),
+        option: z.string().describe('Selected attribute term name.'),
       })
     )
-    .optional(),
+    .optional()
+    .describe('Product attributes.'),
 });
 export type AnalyticsVariationExtendedInfo = z.infer<
   typeof AnalyticsVariationExtendedInfoSchema
@@ -93,6 +105,8 @@ export const AnalyticsVariationSchema = z.looseObject({
   items_sold: z.number().describe('Number of items sold.'),
   net_revenue: z.number().describe('Total Net sales of all items sold.'),
   orders_count: z.number().describe('Number of orders product appeared in.'),
-  extended_info: z.record(z.string(), z.unknown()).optional(),
+  extended_info: AnalyticsVariationExtendedInfoSchema.optional().describe(
+    'Empty unless requested with `extended_info`.'
+  ),
 });
 export type AnalyticsVariation = z.infer<typeof AnalyticsVariationSchema>;

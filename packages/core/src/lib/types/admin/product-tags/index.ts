@@ -8,6 +8,7 @@ schemaRegistry.add(AdminTaxonomyTagSchema, {
   surface: 'admin',
   route: '/wc/v3/products/tags',
   kind: 'response',
+  alsoAt: ['/wc/v3/products/tags/(?P<id>[\\d]+)'],
 });
 schemaRegistry.add(AdminTaxonomyTagCreateRequestSchema, {
   surface: 'admin',
