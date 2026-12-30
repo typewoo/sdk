@@ -20,13 +20,6 @@ export const AdminOrderNoteSchema = z.looseObject({
     .describe(
       'If true, the note will be shown to customers and they will be notified. If false, the note will be for admin reference only.'
     ),
-  added_by_user: z
-    .boolean()
-    .default(false)
-    .optional()
-    .describe(
-      'If true, this note will be attributed to the current user. If false, the note will be attributed to the system.'
-    ),
   _links: z
     .object({
       self: z.array(z.object({ href: z.string() })),

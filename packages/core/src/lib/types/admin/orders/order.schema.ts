@@ -123,6 +123,10 @@ export const AdminOrderShippingLineSchema = z.looseObject({
     z.object({
       id: z.number(),
       total: z.string(),
+      subtotal: z
+        .string()
+        .optional()
+        .describe('Always empty for a shipping line.'),
     })
   ),
   meta_data: z.array(AdminOrderItemMetaDataSchema).describe('Meta data.'),
@@ -140,6 +144,10 @@ export const AdminOrderFeeLineSchema = z.looseObject({
   name: z.string(),
   tax_class: z.string(),
   tax_status: z.enum(['taxable', 'none']),
+  amount: z
+    .string()
+    .optional()
+    .describe('Fee amount as added to the cart. Empty for other fees.'),
   total: z.string(),
   total_tax: z.string(),
   taxes: z.array(
@@ -319,20 +327,6 @@ export const AdminOrderSchema = z.looseObject({
     .string()
     .nullish()
     .describe('The date the order was paid, as GMT.'),
-  manual_update: z
-    .boolean()
-    .default(false)
-    .optional()
-    .describe(
-      'Set the action as manual so that the order note registers as "added by user".'
-    ),
-  set_paid: z
-    .boolean()
-    .default(false)
-    .optional()
-    .describe(
-      'Define if the order is paid. It will set the status to processing and reduce stock items.'
-    ),
   _links: z
     .object({
       self: z.array(z.object({ href: z.string() })),

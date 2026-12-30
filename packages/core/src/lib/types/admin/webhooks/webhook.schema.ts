@@ -17,12 +17,6 @@ export const AdminWebhookSchema = z.looseObject({
   delivery_url: z
     .string()
     .describe('The URL where the webhook payload is delivered.'),
-  secret: z
-    .string()
-    .optional()
-    .describe(
-      "Secret key used to generate a hash of the delivered webhook and provided in the request headers. This will default to a MD5 hash from the current user's ID|username if not provided."
-    ),
   date_created: z
     .string()
     .describe("The date the webhook was created, in the site's timezone."),

@@ -1,4 +1,5 @@
 ﻿import { schemaRegistry } from '../../schema-registry.js';
+import { requestOnlyFields } from '../../known-schema-bugs.js';
 import { CheckoutCreateRequestSchema } from './checkout.create.schema.js';
 import { CheckoutResponseSchema } from './checkout.schema.js';
 import { CheckoutUpdateRequestSchema } from './checkout.update.schema.js';
@@ -14,6 +15,7 @@ schemaRegistry.add(CheckoutResponseSchema, {
   alsoAt: ['/wc/store/v1/checkout/(?P<id>[\\d]+)'],
   openEnums: ['payment_method'],
   knownSchemaBugs: [
+    ...requestOnlyFields('extensions.woocommerce/order-attribution'),
     {
       field: 'create_account',
       reason:

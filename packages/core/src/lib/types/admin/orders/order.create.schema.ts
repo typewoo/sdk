@@ -53,6 +53,9 @@ export const AdminOrderShippingLineInputSchema =
         .nullable()
         .optional()
         .describe(`Shipping method ID. ${REMOVE_LINE_NOTE}`),
+      taxes: z
+        .array(z.object({ id: z.number(), total: z.string() }))
+        .optional(),
       meta_data: z
         .array(AdminMetaDataInputSchema)
         .optional()
@@ -67,17 +70,20 @@ export type AdminOrderShippingLineInput = z.input<
  * Fee line sent in an order create or update request.
  */
 export const AdminOrderFeeLineInputSchema =
-  AdminOrderFeeLineSchema.partial().extend({
-    name: z
-      .string()
-      .nullable()
-      .optional()
-      .describe(`Fee name. ${REMOVE_LINE_NOTE}`),
-    meta_data: z
-      .array(AdminMetaDataInputSchema)
-      .optional()
-      .describe('Meta data.'),
-  });
+  // WC ignores an amount sent with a fee line; `total` sets it.
+  AdminOrderFeeLineSchema.omit({ amount: true })
+    .partial()
+    .extend({
+      name: z
+        .string()
+        .nullable()
+        .optional()
+        .describe(`Fee name. ${REMOVE_LINE_NOTE}`),
+      meta_data: z
+        .array(AdminMetaDataInputSchema)
+        .optional()
+        .describe('Meta data.'),
+    });
 
 export type AdminOrderFeeLineInput = z.input<
   typeof AdminOrderFeeLineInputSchema
