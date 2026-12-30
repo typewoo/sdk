@@ -15,7 +15,9 @@ beforeAll(async () => {
   sdk = createTypewoo({ baseUrl: getWpUrl() });
 
   const { data } = await sdk.store.products.list({ type: 'simple' });
-  const product = data?.find((p) => p.is_purchasable && p.is_in_stock);
+  const product = data?.find(
+    (p) => p.is_purchasable && !p.has_options && p.is_in_stock
+  );
   if (!product) throw new Error('The test store has no purchasable product.');
   productId = product.id;
 
