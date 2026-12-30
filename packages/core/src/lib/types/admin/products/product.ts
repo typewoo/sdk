@@ -3,7 +3,8 @@ import { AdminMetaDataSchema } from '../meta-data.schema.js';
 
 export const AdminProductMetaData = AdminMetaDataSchema;
 
-export const AdminProductImage = z.object({
+/** Image of a variation, or one sent in a product request. */
+export const AdminProductBaseImage = z.object({
   id: z.number(),
   date_created: z.string(),
   date_created_gmt: z.string(),
@@ -12,6 +13,19 @@ export const AdminProductImage = z.object({
   src: z.string(),
   name: z.string(),
   alt: z.string(),
+});
+
+/** Image of a product. */
+export const AdminProductImage = AdminProductBaseImage.extend({
+  srcset: z
+    .string()
+    .optional()
+    .describe('Image `srcset`, for responsive images.'),
+  sizes: z
+    .string()
+    .optional()
+    .describe('Image `sizes`, for responsive images.'),
+  thumbnail: z.string().optional().describe('Thumbnail URL.'),
 });
 
 export const AdminProductDimensions = z.object({

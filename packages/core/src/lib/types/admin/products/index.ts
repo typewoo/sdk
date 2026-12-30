@@ -46,6 +46,12 @@ schemaRegistry.add(AdminProductSchema, {
     'stock_quantity',
   ],
   knownSchemaBugs: [SHIPPING_CLASS_ID_BUG],
+  undocumented: [
+    'attributes[].slug',
+    'images[].srcset',
+    'images[].sizes',
+    'images[].thumbnail',
+  ],
 });
 schemaRegistry.add(AdminProductCreateRequestSchema, {
   surface: 'admin',
@@ -88,7 +94,12 @@ schemaRegistry.add(AdminProductVariationSchema, {
     'image',
   ],
   // Returned by the live API but missing from WC's variation schema.
-  undocumented: ['name', 'date_created_gmt', 'date_modified_gmt'],
+  undocumented: [
+    'name',
+    'date_created_gmt',
+    'date_modified_gmt',
+    'attributes[].slug',
+  ],
   knownSchemaBugs: [
     SHIPPING_CLASS_ID_BUG,
     {

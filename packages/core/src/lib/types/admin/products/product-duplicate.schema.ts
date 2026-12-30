@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { productCustomsFields } from './customs.fields.js';
 import { AdminProductUpdateRequestSchema } from './product.update.schema.js';
 
 /**
@@ -64,6 +65,7 @@ export const AdminProductDuplicateResponseSchema = z.looseObject({
     .string()
     .optional()
     .meta({ description: 'Manufacturer part number.', since: '11.4' }),
+  ...productCustomsFields,
   price: z.string().optional().describe('Current product price.'),
   regular_price: z.string().optional().describe('Product regular price.'),
   sale_price: z.string().optional().describe('Product sale price.'),

@@ -22,11 +22,11 @@ const orderStatsFields = {
 };
 
 /**
- * A single order stats segment. The API omits `products` from segment
- * subtotals, although WC's schema declares it.
+ * A single order stats segment. The API omits `products` and `gross_sales`
+ * from segment subtotals, although WC's schema declares `products`.
  */
 export const AnalyticsOrderSegmentSchema = analyticsStatsSegmentSchema(
-  z.looseObject(orderStatsFields)
+  z.looseObject(orderStatsFields).omit({ products: true, gross_sales: true })
 );
 export type AnalyticsOrderSegment = z.infer<typeof AnalyticsOrderSegmentSchema>;
 

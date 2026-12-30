@@ -16,7 +16,10 @@ export const ProductEmbeddedAttributeResponseSchema = z.looseObject({
       name: z.string(),
       slug: z.string(),
       // Only sent when the product sets a default for this attribute.
-      default: z.boolean().optional().describe('If this is a default attribute'),
+      default: z
+        .boolean()
+        .optional()
+        .describe('If this is a default attribute'),
     })
   ),
 });
@@ -30,7 +33,7 @@ export const ProductEmbeddedVariationResponseSchema = z.looseObject({
   attributes: z.array(
     z.looseObject({
       name: z.string(),
-      value: z.string(),
+      value: z.string().nullable().describe('`null` when any value will do.'),
     })
   ),
 });

@@ -3,6 +3,7 @@ import {
   ANALYTICS_STATS_INTERVAL_ID_BUG,
   ANALYTICS_STATS_SEGMENT_LABEL_FIELDS,
   analyticsStatsFieldPaths,
+  notInSegments,
 } from '../stats.shared.js';
 import {
   AnalyticsOrderSchema,
@@ -39,7 +40,10 @@ schemaRegistry.add(AnalyticsOrdersStatsResponseSchema, {
       'shipping',
     ]),
   ],
-  knownSchemaBugs: [ANALYTICS_STATS_INTERVAL_ID_BUG],
+  knownSchemaBugs: [
+    ANALYTICS_STATS_INTERVAL_ID_BUG,
+    ...notInSegments('products'),
+  ],
 });
 schemaRegistry.add(AnalyticsOrdersStatsQueryParamsSchema, {
   surface: 'analytics',

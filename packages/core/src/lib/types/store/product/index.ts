@@ -11,7 +11,8 @@ schemaRegistry.add(ProductResponseSchema, {
     '/wc/store/v1/products/(?P<slug>[\\S]+)',
   ],
   // Null for an attribute that exists on this product only.
-  knownNullable: ['attributes[].taxonomy'],
+  // A variation for any value of an attribute has `value: null`.
+  knownNullable: ['attributes[].taxonomy', 'variations[].attributes[].value'],
 });
 schemaRegistry.add(ProductRequestSchema, {
   surface: 'store',

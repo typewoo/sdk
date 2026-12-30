@@ -13,6 +13,8 @@ schemaRegistry.add(AnalyticsDownloadSchema, {
   surface: 'analytics',
   route: '/wc-analytics/reports/downloads',
   kind: 'response',
+  // The order may have been deleted since.
+  knownNullable: ['order_number'],
 });
 schemaRegistry.add(AnalyticsDownloadsListQueryParamsSchema, {
   surface: 'analytics',

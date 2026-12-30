@@ -3,6 +3,7 @@ import {
   ANALYTICS_STATS_INTERVAL_ID_BUG,
   ANALYTICS_STATS_SEGMENT_LABEL_FIELDS,
   analyticsStatsFieldPaths,
+  notInSegments,
 } from '../stats.shared.js';
 import { AnalyticsRevenueStatsResponseSchema } from './revenue.schema.js';
 import { AnalyticsRevenueQueryParamsSchema } from './revenue.query.schema.js';
@@ -19,7 +20,10 @@ schemaRegistry.add(AnalyticsRevenueStatsResponseSchema, {
       'total_customers',
     ]),
   ],
-  knownSchemaBugs: [ANALYTICS_STATS_INTERVAL_ID_BUG],
+  knownSchemaBugs: [
+    ANALYTICS_STATS_INTERVAL_ID_BUG,
+    ...notInSegments('gross_sales'),
+  ],
 });
 schemaRegistry.add(AnalyticsRevenueQueryParamsSchema, {
   surface: 'analytics',

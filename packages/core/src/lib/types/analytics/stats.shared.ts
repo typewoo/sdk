@@ -87,6 +87,19 @@ export const analyticsStatsFieldPaths = (fields: string[]): string[] =>
     'intervals[].subtotals.segments[].subtotals',
   ].flatMap((parent) => fields.map((field) => `${parent}.${field}`));
 
+/** Registry acks for `fields` that WC's schema lists in segments, but never sends. */
+export const notInSegments = (...fields: string[]): SchemaBugAck[] =>
+  fields.flatMap((field) =>
+    [
+      'totals.segments[].subtotals',
+      'intervals[].subtotals.segments[].subtotals',
+    ].map((parent) => ({
+      field: `${parent}.${field}`,
+      reason: 'WC documents it, but omits it from segments.',
+      driftKinds: ['missing-in-sdk'],
+    }))
+  );
+
 /**
  * Registry acks for reports (products, variations) whose WC schema copies the
  * interval enum onto `segment_label`, which is really a free-text name.

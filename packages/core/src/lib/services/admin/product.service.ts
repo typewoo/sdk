@@ -31,6 +31,10 @@ export class AdminProductService extends BaseService {
 
   /**
    * List products
+   *
+   * A search by SKU, MPN or `global_unique_id` also finds variations. Those are
+   * not typed: their `attributes[]` have an `option` instead of `options`. Use
+   * `listVariations()` for typed variations.
    */
   list(
     params?: AdminProductQueryParams,

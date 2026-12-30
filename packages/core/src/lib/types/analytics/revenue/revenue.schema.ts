@@ -28,10 +28,7 @@ const revenueStatsFields = {
  * here, although WC's schema declares it.
  */
 export const AnalyticsRevenueSegmentSchema = analyticsStatsSegmentSchema(
-  z.looseObject({
-    ...revenueStatsFields,
-    gross_sales: revenueStatsFields.gross_sales.optional(),
-  })
+  z.looseObject(revenueStatsFields).omit({ gross_sales: true })
 );
 export type AnalyticsRevenueSegment = z.infer<
   typeof AnalyticsRevenueSegmentSchema

@@ -40,11 +40,12 @@ export type OrderItemDataResponse = z.infer<typeof OrderItemDataResponseSchema>;
 
 /**
  * Line item of an order: a cart item, except for the shape of `item_data` and
- * without `parent_item_key` and `type`.
+ * without `parent_item_key`, `type` and `extensions`.
  */
 export const OrderItemResponseSchema = CartItemResponseSchema.omit({
   parent_item_key: true,
   type: true,
+  extensions: true,
 }).extend({
   item_data: z
     .array(OrderItemDataResponseSchema)

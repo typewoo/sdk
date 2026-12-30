@@ -20,6 +20,12 @@ schemaRegistry.add(OrderResponseSchema, {
       reason: 'WC reuses the cart item schema, but order items have no type.',
       driftKinds: ['missing-in-sdk'],
     },
+    {
+      field: 'items[].extensions',
+      reason:
+        'WC reuses the cart item schema, but sends no extension data for order items.',
+      driftKinds: ['missing-in-sdk'],
+    },
   ],
 });
 schemaRegistry.add(OrderQueryParamsSchema, {

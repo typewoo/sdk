@@ -41,7 +41,11 @@ export const AnalyticsDownloadSchema = z.looseObject({
     .describe("The date of the download, in the site's timezone."),
   date_gmt: z.string().optional().describe('The date of the download, as GMT.'),
   order_id: z.number().describe('Order ID.'),
-  order_number: z.string().optional().describe('Order Number.'),
+  order_number: z
+    .union([z.string(), z.number()])
+    .nullable()
+    .optional()
+    .describe('Order Number.'),
   user_id: z.number().describe('User ID for the downloader.'),
   username: z.string().optional().describe('User name of the downloader.'),
   ip_address: z.string().optional().describe('IP address for the downloader.'),
