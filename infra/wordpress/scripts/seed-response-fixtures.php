@@ -180,6 +180,12 @@ $coupon->set_amount( 10 );
 $coupon->update_meta_data( 'typewoo_fixture', 'value' );
 $coupon->save();
 
+// Before 11.1, the sales and top sellers reports only read orders stored as
+// posts, and are empty unless new orders are copied there.
+if ( version_compare( WC()->version, '11.1.0', '<' ) ) {
+	update_option( 'woocommerce_custom_orders_table_data_sync_enabled', 'yes' );
+}
+
 // --- A completed order with every kind of line ------------------------------
 $customer = get_user_by( 'login', getenv( 'TEST_CUSTOMER_USER' ) ?: 'customer' );
 $address  = array(
