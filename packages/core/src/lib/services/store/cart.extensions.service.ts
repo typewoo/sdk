@@ -37,6 +37,7 @@ export class CartExtensionsService extends BaseService {
 
     this.events.emitIf(!!data, 'cart:extensions:request:success');
     this.events.emitIf(!!error, 'cart:extensions:request:error', { error });
+    this.events.emitIf(!!data, 'cart:updated', data);
     this.events.emit('cart:extensions:loading', false);
 
     return { data, error };

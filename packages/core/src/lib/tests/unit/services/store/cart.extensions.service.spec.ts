@@ -38,6 +38,19 @@ describe('CartExtensionsService (store)', () => {
       expectTypeOf(result.data).toEqualTypeOf<CartResponse | undefined>();
     });
 
+    it('emits cart:updated with the returned cart', async () => {
+      const { state, config, events, http } = makeTestDeps();
+      const svc = new CartExtensionsService(state, config, events, http);
+      const cart = { items: [], fees: [] };
+      doPostMock.mockResolvedValueOnce({ data: cart, error: undefined });
+      const onUpdated = vi.fn();
+      events.on('cart:updated', onUpdated);
+
+      await svc.store({ namespace: 'my-plugin', data: {} });
+
+      expect(onUpdated.mock.calls).toEqual([[cart]]);
+    });
+
     it('returns error when store fails', async () => {
       const { state, config, events, http } = makeTestDeps();
       const svc = new CartExtensionsService(state, config, events, http);
@@ -51,8 +64,12 @@ describe('CartExtensionsService (store)', () => {
         },
       });
 
+      const onUpdated = vi.fn();
+      events.on('cart:updated', onUpdated);
+
       const result = await svc.store({ namespace: 'my-plugin', data: {} });
       expect(result.error).toBeDefined();
+      expect(onUpdated).not.toHaveBeenCalled();
     });
   });
 });
