@@ -34,11 +34,31 @@ describe('Analytics stats by segment — integration', () => {
   });
 
   it('lists orders with their products, coupons and customer', async () => {
-    const orders = await ok(
+    const [order] = await ok(
       analytics.orders.list({ ...range, extended_info: true })
     );
-    expect(orders.length).toBeGreaterThan(0);
-    expect(orders[0].extended_info).toBeDefined();
+    expect(order.extended_info?.products[0].name).toBeTruthy();
+    expect(order.extended_info?.attribution.origin).toBeTruthy();
+  });
+
+  const details = {
+    products: () => analytics.products.list({ ...range, extended_info: true }),
+    categories: () =>
+      analytics.categories.list({ ...range, extended_info: true }),
+    variations: () =>
+      analytics.variations.list({ ...range, extended_info: true }),
+  };
+
+  it.each(Object.entries(details))('lists %s by name', async (_, list) => {
+    const [row] = await ok<{ extended_info?: { name?: string } }[]>(list());
+    expect(row.extended_info?.name).toBeTruthy();
+  });
+
+  it('lists coupons by code', async () => {
+    const [coupon] = await ok(
+      analytics.coupons.list({ ...range, extended_info: true })
+    );
+    expect(coupon.extended_info?.code).toBeTruthy();
   });
 
   it('lists downloads', async () => {

@@ -16,6 +16,7 @@ schemaRegistry.add(AnalyticsCouponSchema, {
   surface: 'analytics',
   route: '/wc-analytics/reports/coupons',
   kind: 'response',
+  undocumented: ['extended_info'], // WC does not say what is in it.
 });
 schemaRegistry.add(AnalyticsCouponsListQueryParamsSchema, {
   surface: 'analytics',

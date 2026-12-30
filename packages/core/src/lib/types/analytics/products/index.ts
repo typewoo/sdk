@@ -16,6 +16,7 @@ schemaRegistry.add(AnalyticsProductSchema, {
   surface: 'analytics',
   route: '/wc-analytics/reports/products',
   kind: 'response',
+  undocumented: ['extended_info'], // WC does not say what is in it.
 });
 schemaRegistry.add(AnalyticsProductsListQueryParamsSchema, {
   surface: 'analytics',

@@ -50,15 +50,24 @@ export type AnalyticsCouponsStatsResponse = z.infer<
 >;
 
 /**
- * Extended info for a coupon detail row
+ * Extended info for a coupon detail row, sent with `extended_info: true`.
  */
-export const AnalyticsCouponExtendedInfoSchema = z.object({
-  code: z.string().optional(),
-  date_created: z.string().optional(),
-  date_created_gmt: z.string().optional(),
-  date_expires: z.string().optional(),
-  date_expires_gmt: z.string().optional(),
-  discount_type: z.string().optional(),
+export const AnalyticsCouponExtendedInfoSchema = z.looseObject({
+  code: z.string().optional().describe('Coupon code.'),
+  date_created: z.string().optional().describe('Coupon creation date.'),
+  date_created_gmt: z
+    .string()
+    .optional()
+    .describe('Coupon creation date in GMT.'),
+  date_expires: z
+    .string()
+    .optional()
+    .describe('Coupon expiration date, or empty.'),
+  date_expires_gmt: z
+    .string()
+    .optional()
+    .describe('Coupon expiration date in GMT, or empty.'),
+  discount_type: z.string().optional().describe('Coupon discount type.'),
 });
 export type AnalyticsCouponExtendedInfo = z.infer<
   typeof AnalyticsCouponExtendedInfoSchema
@@ -71,6 +80,8 @@ export const AnalyticsCouponSchema = z.looseObject({
   coupon_id: z.number().describe('Coupon ID.'),
   amount: z.number().describe('Net discount amount.'),
   orders_count: z.number().describe('Number of orders.'),
-  extended_info: z.record(z.string(), z.unknown()).optional(),
+  extended_info: AnalyticsCouponExtendedInfoSchema.optional().describe(
+    'Empty unless requested with `extended_info`.'
+  ),
 });
 export type AnalyticsCoupon = z.infer<typeof AnalyticsCouponSchema>;

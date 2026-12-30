@@ -61,34 +61,70 @@ export type AnalyticsOrdersStatsResponse = z.infer<
 >;
 
 /**
- * Extended info for an order detail row
+ * Extended info for an order detail row, sent with `extended_info: true`.
  */
-export const AnalyticsOrderExtendedInfoSchema = z.object({
+export const AnalyticsOrderExtendedInfoSchema = z.looseObject({
   products: z
     .array(
-      z.object({
-        id: z.number(),
-        name: z.string(),
-        quantity: z.number(),
+      z.looseObject({
+        id: z.string().describe('Product ID, or the ID of the variation.'),
+        name: z.string().describe('Product name.'),
+        quantity: z.string().describe('Quantity ordered.'),
       })
     )
-    .optional(),
+    .describe('List of order product IDs, names, quantities.'),
   coupons: z
     .array(
-      z.object({
-        id: z.number(),
-        code: z.string(),
+      z.looseObject({
+        id: z.string().describe('Coupon ID.'),
+        code: z.string().describe('Coupon code.'),
       })
     )
-    .optional(),
+    .describe('List of order coupons.'),
   customer: z
-    .object({
-      customer_id: z.number().optional(),
-      name: z.string().optional(),
-      email: z.string().optional(),
+    .union([
+      z.looseObject({
+        customer_id: z.number().optional().describe('Analytics customer ID.'),
+        user_id: z
+          .string()
+          .nullable()
+          .optional()
+          .describe('User ID, or null for a guest.'),
+        username: z.string().optional().describe('Username.'),
+        first_name: z.string().optional().describe('First name.'),
+        last_name: z.string().optional().describe('Last name.'),
+        email: z.string().nullable().optional().describe('Email address.'),
+        date_last_active: z
+          .string()
+          .nullable()
+          .optional()
+          .describe('Date the customer was last active.'),
+        date_registered: z
+          .string()
+          .nullable()
+          .optional()
+          .describe('Date registered, or null for a guest.'),
+        country: z.string().optional().describe('Country / Region.'),
+        postcode: z.string().optional().describe('Postal code.'),
+        city: z.string().optional().describe('City.'),
+        state: z.string().optional().describe('Region.'),
+        billing_phone: z
+          .string()
+          .optional()
+          .meta({ description: 'Billing phone.', since: '11.2' }),
+        shipping_phone: z
+          .string()
+          .optional()
+          .meta({ description: 'Shipping phone.', since: '11.2' }),
+      }),
+      z.tuple([]),
+    ])
+    .describe('Order customer. An empty list when it is not known.'),
+  attribution: z
+    .looseObject({
+      origin: z.string().describe('Where the order came from.'),
     })
-    .optional(),
-  attribution: z.looseObject({}).optional(),
+    .describe('Order attribution.'),
 });
 export type AnalyticsOrderExtendedInfo = z.infer<
   typeof AnalyticsOrderExtendedInfoSchema
@@ -139,6 +175,8 @@ export const AnalyticsOrderSchema = z.looseObject({
     .string()
     .optional()
     .describe('Net total revenue (formatted).'),
-  extended_info: z.record(z.string(), z.unknown()).optional(),
+  extended_info: AnalyticsOrderExtendedInfoSchema.optional().describe(
+    'Only sent when requested with `extended_info`.'
+  ),
 });
 export type AnalyticsOrder = z.infer<typeof AnalyticsOrderSchema>;
