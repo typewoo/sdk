@@ -263,16 +263,23 @@ export function compareResponse({ method, url, body, requestBody }, registry) {
     return results;
   }
 
-  const itemEntry = responseEntry(
-    registry,
-    'POST',
-    BATCH_ITEM_ROUTE[route] ?? route.replace(/\/batch$/, '')
-  );
-  if (!itemEntry) return results;
+  const parent = BATCH_ITEM_ROUTE[route] ?? route.replace(/\/batch$/, '');
+  const itemEntry = responseEntry(registry, 'POST', parent);
+  // Some resources answer a deletion differently, on their single-item route.
+  const deleteEntry =
+    registry.find(
+      (e) =>
+        e.kind === 'response' &&
+        e.method === 'DELETE' &&
+        e.route.startsWith(`${parent}/(?P<`) &&
+        !e.route.slice(parent.length + 1).includes('/')
+    ) ?? itemEntry;
   for (const operation of ['create', 'update', 'delete']) {
+    const at = operation === 'delete' ? deleteEntry : itemEntry;
+    if (!at) continue;
     // A failed item is `{ id, error }`.
     const items = (body?.[operation] ?? []).filter((item) => !item?.error);
-    if (items.length > 0) results.push(compare('BATCH', itemEntry, items));
+    if (items.length > 0) results.push(compare('BATCH', at, items));
   }
   return results;
 }

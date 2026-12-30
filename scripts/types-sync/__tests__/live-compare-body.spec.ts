@@ -220,6 +220,32 @@ describe('compareResponse', () => {
     ]);
   });
 
+  it('compares deleted batch items with the DELETE entry of the item route', () => {
+    const deleted = entry(
+      '/wc/v3/tags/(?P<id>[\\d]+)',
+      z.looseObject({ gone: z.boolean() }),
+      { method: 'DELETE' }
+    );
+    const results = compareResponse(
+      {
+        method: 'POST',
+        url: '/wp-json/wc/v3/tags/batch',
+        body: { create: [{ id: 1 }], delete: [{ gone: true }] },
+      },
+      [...REGISTRY, deleted]
+    );
+    expect(
+      results.map((r: { route: string; issues: Issue[] }) => [
+        r.route,
+        r.issues,
+      ])
+    ).toEqual([
+      ['/wc/v3/tags/batch', []],
+      ['/wc/v3/tags', []],
+      ['/wc/v3/tags/(?P<id>[\\d]+)', []],
+    ]);
+  });
+
   it('compares the items of /settings/batch with a setting, not a group', () => {
     expect(
       run('POST', '/wc/v3/settings/batch', { create: [{ id: 1 }] })
