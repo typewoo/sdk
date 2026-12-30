@@ -35,11 +35,12 @@ The current support window (which WC versions are tested) is in `scripts/types-s
 | `scripts/types-sync/capture-upstream.mjs`                | Fetches OPTIONS for admin/store/analytics surfaces. Writes the normalised snapshot.                                                               |
 | `scripts/types-sync/normalise.mjs`                       | `coerceType()`, `describeNode()`, `normaliseJsonSchema()`. Converts both WC JSON Schema and Zod-derived JSON Schema into the same flat field map. |
 | `scripts/types-sync/diff.mjs`                            | `diffPair()`, `summarise()`. Compares SDK field map vs upstream field map and emits drift records. Contains the `SEVERITY` matrix.                |
+| `scripts/types-sync/diff-entry.mjs`                      | `diffEntryAgainstSnapshot()`. Diffs one registry entry against one snapshot. Applies `noUpstreamSchema` and `wrongUpstreamSchema`.                |
 | `scripts/types-sync/reconcile.mjs`                       | `reconcileAcrossVersions()`. Cross-version reconciliation + `knownNullable` and `deprecated` ack application.                                     |
 | `scripts/types-sync/introspect-zod.mjs`                  | Converts a Zod schema instance to a JSON Schema representation for the diff engine.                                                               |
 | `scripts/types-sync/schema-map.ts`                       | Builds `SchemaMapEntry[]` from the Zod registry. Side-effect imports trigger all `schemaRegistry.add()` calls.                                    |
 | `scripts/types-sync/report.mjs`                          | Writes `out/drift.json` and `out/drift.md`. Assigns stable drift IDs.                                                                             |
-| `scripts/types-sync/route-coverage.mjs`                  | Allowlist-backed enforcement: every upstream route must be mapped to a schema or explicitly ignored.                                              |
+| `scripts/types-sync/route-coverage.mjs`                  | Finds unmapped upstream routes (unless allowlisted), and registered routes whose parameters or response are not compared.                         |
 | `scripts/types-sync/support-window.json`                 | `{ "versions": ["10.7.0"], "latest": "10.7.0" }`. Controls which WC versions are in the diff window.                                              |
 | `scripts/types-sync/snapshots/`                          | Captured WC snapshot files (e.g., `wc-local.json`, `wc-10.7.0.json`).                                                                             |
 | `scripts/types-sync/out/`                                | Generated drift output: `drift.json` (machine-readable) and `drift.md` (human-readable).                                                          |
@@ -158,6 +159,14 @@ pnpm run types:sync:local
 ### `param-missing-sdk`
 
 The route has a schema registered (usually the response), but none for its query or body, so WC's parameters were not compared with anything. Add a query/request schema, use it in the service method instead of an inline type, and register it. If the parameter is deliberately left out, list it under `params` in `route-allowlist.json` with a reason.
+
+### `response-missing-sdk`
+
+The route is registered for its query or body only, so nothing compares its response. Register the response schema. If another route returns the same shape, add this route to the `alsoAt` of that entry. Verify with `pnpm types:sync:check`: `types:sync:local` skips the coverage checks.
+
+### `ack-stale`
+
+WC now publishes a usable schema for a route marked `noUpstreamSchema` or `wrongUpstreamSchema`. Remove the acknowledgement and resolve the drift that remains.
 
 ### `missing-in-sdk`
 
@@ -463,7 +472,7 @@ export * from './tax-rate.query.schema.js';
 
 ### Batch Endpoint Note
 
-WC batch endpoints (`/wc/v3/{resource}/batch`) expose the single-item update schema in OPTIONS, not the batch envelope. If you add a batch response schema (e.g., `{ create: [...], update: [...], delete: [...] }`), do **not** register it via `schemaRegistry.add()` — it has no matching upstream OPTIONS schema to diff against and will produce false-positive `missing-in-sdk` errors.
+WC batch endpoints (`/wc/v3/{resource}/batch`) publish the `{ create, update, delete }` envelope of the request. Register the batch response schema like any other; `check` fails without it. The published `delete` holds IDs while the response returns the deleted items, so acknowledge that field with `knownSchemaBugs` (see `admin/coupons/index.ts`).
 
 ### After Adding a New Schema
 
@@ -477,6 +486,8 @@ WC batch endpoints (`/wc/v3/{resource}/batch`) expose the single-item update sch
 ## Ack Mechanisms
 
 The reconciler in `reconcile.mjs` applies two types of acknowledgements that downgrade drift severity from `warn` → `info`, keeping the CI gate clean while preserving the information.
+
+`scripts/types-sync/README.md` lists every acknowledgement. Two of them, `noUpstreamSchema` and `wrongUpstreamSchema`, apply to a whole route: use them when WC publishes no schema for it, or one that describes something else.
 
 ### `knownNullable` — Acknowledge nullable mismatches
 

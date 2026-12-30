@@ -191,11 +191,12 @@ surface), pass `--no-coverage-check` to the `check` subcommand.
 | `introspect-zod.mjs`   | `z.toJSONSchema` → normalised shape.                              |
 | `normalise.mjs`        | Shared normaliser used by both sides + `sortKeysDeep`.            |
 | `diff.mjs`             | Pure diff engine + severity matrix.                               |
+| `diff-entry.mjs`       | Diffs one registry entry against one snapshot.                    |
 | `report.mjs`           | JSON + Markdown writers.                                          |
 | `schema-map.ts`        | The registry — only manual seam.                                  |
 | `route-allowlist.json` | Upstream routes and params intentionally not modelled by the SDK. |
 | `field-versions.mjs`   | Checks `since` / `removedIn` against the snapshots.               |
-| `route-coverage.mjs`   | Allowlist loader + coverage diff (upstream→SDK direction).        |
+| `route-coverage.mjs`   | Allowlist loader + route, parameter and response coverage.        |
 | `snapshots/wc-*.json`  | Committed upstream snapshots, one per WC version.                 |
 | `out/drift.{json,md}`  | Generated report (gitignored).                                    |
 

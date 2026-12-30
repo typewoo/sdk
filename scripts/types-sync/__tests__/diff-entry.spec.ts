@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 // @ts-expect-error -- .mjs module without types
-import { diffEntryAgainstSnapshot } from '../diff-entry.mjs';
+import { diffEntryAgainstSnapshot, upstreamSchemaFor } from '../diff-entry.mjs';
+// @ts-expect-error -- .mjs module without types
+import { checkFieldVersions } from '../field-versions.mjs';
+// @ts-expect-error -- .mjs module without types
+import { introspectZodSchema } from '../introspect-zod.mjs';
+// @ts-expect-error -- .mjs module without types
+import { reconcileAcrossVersions } from '../reconcile.mjs';
 
 const STRING = { type: 'string', nullable: false, optional: false };
 
@@ -89,4 +95,73 @@ describe('diffEntryAgainstSnapshot', () => {
       ]);
     }
   );
+});
+
+/**
+ * `check` compares every supported version. A version that published nothing
+ * says nothing about a field, so it must not soften what the latest one shows.
+ */
+describe('a schema WC publishes only in the latest version', () => {
+  const entry = {
+    name: 'ThingSchema',
+    zod: z.looseObject({ id: z.string(), count: z.number() }),
+    surface: 'store',
+    route: '/r',
+    kind: 'response',
+    ...NO_SCHEMA,
+  };
+  const snapshot = (response: object | null) => ({
+    surfaces: { store: { '/r': { response } } },
+  });
+
+  it.each([
+    ['no schema', null],
+    ['an empty schema', EMPTY],
+  ])('keeps its errors when the older version has %s', (_, older) => {
+    const latest = { fields: { count: STRING } };
+    const drifts = reconcileAcrossVersions({
+      perVersionDrifts: new Map(
+        [['1.0.0', older] as const, ['2.0.0', latest] as const].map(
+          ([version, response]) => [
+            version,
+            diffEntryAgainstSnapshot(entry, snapshot(response), {
+              checkDescriptions: false,
+            }),
+          ]
+        )
+      ),
+      window: { versions: ['1.0.0', '2.0.0'], latest: '2.0.0' },
+      registryEntry: entry,
+    });
+    expect(
+      drifts.map(
+        (d: { driftKind: string; severity: string; field: string }) => [
+          d.driftKind,
+          d.severity,
+          d.field,
+        ]
+      )
+    ).toEqual([
+      ['ack-stale', 'warn', '<endpoint>'],
+      ['type-mismatch', 'error', 'count'],
+      ['extra-in-sdk', 'error', 'id'],
+    ]);
+  });
+
+  it.each([
+    ['no schema', null],
+    ['an empty schema', EMPTY],
+  ])('asks for no `since` when the older version has %s', (_, older) => {
+    const published = { fields: { id: STRING, count: { type: 'number' } } };
+    expect(
+      checkFieldVersions({
+        entry,
+        sdkFields: introspectZodSchema(entry.zod, 'response').fields,
+        upstreamByVersion: new Map([
+          ['1.0.0', upstreamSchemaFor(entry, snapshot(older))],
+          ['2.0.0', upstreamSchemaFor(entry, snapshot(published))],
+        ]),
+      })
+    ).toEqual([]);
+  });
 });

@@ -6,8 +6,17 @@
 import { diffPair } from './diff.mjs';
 import { introspectZodSchema } from './introspect-zod.mjs';
 
-/** The snapshot's schema for a registry entry, or null if WC publishes none. */
+/**
+ * The snapshot's schema for a registry entry, or null if WC publishes none.
+ * With `noUpstreamSchema`, an empty schema counts as none.
+ */
 export function upstreamSchemaFor(entry, snapshot) {
+  const upstream = findUpstreamSchema(entry, snapshot);
+  const isEmpty = Object.keys(upstream?.fields ?? {}).length === 0;
+  return entry.noUpstreamSchema && isEmpty ? null : upstream;
+}
+
+function findUpstreamSchema(entry, snapshot) {
   const upstreamRoute = snapshot.surfaces?.[entry.surface]?.[entry.route];
   if (!upstreamRoute) return null;
   if (entry.kind === 'response') return upstreamRoute.response ?? null;
@@ -25,11 +34,6 @@ export function upstreamSchemaFor(entry, snapshot) {
     upstreamRoute.request?.PATCH ??
     null
   );
-}
-
-/** True when WC publishes nothing to compare with: no schema, or an empty one. */
-function isUnpublished(upstream) {
-  return !upstream || Object.keys(upstream.fields ?? {}).length === 0;
 }
 
 /**
@@ -64,7 +68,7 @@ export function diffEntryAgainstSnapshot(entry, snapshot, options) {
   // schema usually means the route, kind or method in the registry is wrong,
   // and an empty one is compared like any other.
   const unpublished = entry.noUpstreamSchema;
-  if (!upstream || (unpublished && isUnpublished(upstream))) {
+  if (!upstream) {
     return [
       record(
         '<endpoint>',
