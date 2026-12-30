@@ -39,22 +39,25 @@ export type AdminOrderLineItemInput = z.input<
  * Shipping line sent in an order create or update request.
  */
 export const AdminOrderShippingLineInputSchema =
-  AdminOrderShippingLineSchema.partial().extend({
-    method_title: z
-      .string()
-      .nullable()
-      .optional()
-      .describe(`Shipping method name. ${REMOVE_LINE_NOTE}`),
-    method_id: z
-      .string()
-      .nullable()
-      .optional()
-      .describe(`Shipping method ID. ${REMOVE_LINE_NOTE}`),
-    meta_data: z
-      .array(AdminMetaDataInputSchema)
-      .optional()
-      .describe('Meta data.'),
-  });
+  // WC ignores a tax status sent with a shipping line.
+  AdminOrderShippingLineSchema.omit({ tax_status: true })
+    .partial()
+    .extend({
+      method_title: z
+        .string()
+        .nullable()
+        .optional()
+        .describe(`Shipping method name. ${REMOVE_LINE_NOTE}`),
+      method_id: z
+        .string()
+        .nullable()
+        .optional()
+        .describe(`Shipping method ID. ${REMOVE_LINE_NOTE}`),
+      meta_data: z
+        .array(AdminMetaDataInputSchema)
+        .optional()
+        .describe('Meta data.'),
+    });
 
 export type AdminOrderShippingLineInput = z.input<
   typeof AdminOrderShippingLineInputSchema

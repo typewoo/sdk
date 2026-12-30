@@ -113,6 +113,10 @@ export const AdminOrderShippingLineSchema = z.looseObject({
   method_title: z.string(),
   method_id: z.string(),
   instance_id: z.string(),
+  tax_status: z
+    .string()
+    .optional()
+    .describe('Tax status of the shipping line: `taxable` or `none`.'),
   total: z.string(),
   total_tax: z.string(),
   taxes: z.array(
@@ -214,6 +218,10 @@ export const AdminOrderSchema = z.looseObject({
     .default('EUR')
     .optional()
     .describe('Currency the order was created with, in ISO format.'),
+  currency_symbol: z
+    .string()
+    .optional()
+    .describe('Symbol of the order currency, e.g. `€`.'),
   version: z
     .string()
     .describe('Version of WooCommerce which last updated the order.'),
@@ -246,7 +254,7 @@ export const AdminOrderSchema = z.looseObject({
     .describe('User ID who owns the order. 0 for guests.'),
   order_key: z.string().describe('Order key.'),
   billing: AdminOrderAddress.optional().describe('Billing address.'),
-  shipping: AdminOrderAddress.omit({ email: true, phone: true })
+  shipping: AdminOrderAddress.omit({ email: true })
     .optional()
     .describe('Shipping address.'),
   payment_method: z.string().optional().describe('Payment method ID.'),

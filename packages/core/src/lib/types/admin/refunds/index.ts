@@ -22,6 +22,7 @@ schemaRegistry.add(AdminRefundSchema, {
     'line_items[].global_unique_id',
     'line_items[].image',
     'line_items[].parent_name',
+    'shipping_lines[].tax_status',
     // ...and the formatted meta WC adds to every item's meta_data.
     ...['line_items', 'tax_lines', 'shipping_lines', 'fee_lines'].flatMap(
       (line) => [

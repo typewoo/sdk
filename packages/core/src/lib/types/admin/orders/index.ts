@@ -51,6 +51,9 @@ schemaRegistry.add(AdminOrderSchema, {
     'line_items[].meta_data[].display_value',
   ],
   undocumented: [
+    'currency_symbol',
+    'shipping.phone',
+    'shipping_lines[].tax_status',
     // WC stores the rate percent on tax items and returns it, but its schema
     // omits the field.
     'tax_lines[].rate_percent',
