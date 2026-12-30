@@ -120,6 +120,18 @@ describe('computeLiveCoverage', () => {
     ).toEqual([]);
   });
 
+  it('accepts either form of a value that is a list or an object', () => {
+    const part = z.looseObject({ name: z.string() });
+    const schema = z.looseObject({
+      parts: z.union([z.array(part), z.record(z.string(), part)]),
+    });
+    const registry = [entry('/wc/v3/things', 'ThingSchema', schema)];
+    for (const path of ['parts[].name', 'parts.*.name']) {
+      expect(run({ registry, fields: seen(['parts', path]) })).toEqual([]);
+    }
+    expect(run({ registry, fields: seen(['parts']) })).toHaveLength(1);
+  });
+
   it('reports an endpoint no test called', () => {
     expect(
       run({

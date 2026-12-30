@@ -168,7 +168,7 @@ export function declaredFields(zod) {
   const root = jsonSchemaOf(zod);
   const fields = new Map();
 
-  const visit = (node, path, parents) => {
+  const visit = (node, path, parents, versions) => {
     const own = branchesOf(node, root);
     if (own.some((branch) => parents.includes(branch))) return; // contains itself
     const inside = [...parents, ...own];
@@ -176,19 +176,20 @@ export function declaredFields(zod) {
     for (const [name, child] of properties) {
       if (IGNORED_FIELDS.has(name)) continue;
       const fieldPath = join(path, name);
-      const { since, removedIn } = child;
+      // A field is not there before, or after, the field it is in.
+      const { since = versions.since, removedIn = versions.removedIn } = child;
       fields.set(fieldPath, {
         path: fieldPath,
         ...(since && { since }),
         ...(removedIn && { removedIn }),
       });
-      visit(child, fieldPath, inside);
+      visit(child, fieldPath, inside, { since, removedIn });
     }
-    if (items) visit(items, path ? `${path}[]` : '', inside);
-    if (values) visit(values, join(path, '*'), inside);
+    if (items) visit(items, path ? `${path}[]` : '', inside, versions);
+    if (values) visit(values, join(path, '*'), inside, versions);
   };
 
-  visit(root, '', []);
+  visit(root, '', [], {});
   return [...fields.values()];
 }
 

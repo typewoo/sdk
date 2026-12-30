@@ -132,6 +132,25 @@ describe('declaredFields', () => {
       { path: 'c', since: '11.2' },
     ]);
   });
+
+  it('gives a field the versions of the field it is in', () => {
+    const inner = z.looseObject({
+      x: z.string(),
+      y: z.string().meta({ since: '11.4' }),
+    });
+    const schema = z.looseObject({
+      a: inner.meta({ since: '11.2', removedIn: '12.0' }),
+      b: z.array(inner).meta({ since: '11.2' }),
+    });
+    expect(declaredFields(schema)).toEqual([
+      { path: 'a', since: '11.2', removedIn: '12.0' },
+      { path: 'a.x', since: '11.2', removedIn: '12.0' },
+      { path: 'a.y', since: '11.4', removedIn: '12.0' },
+      { path: 'b', since: '11.2' },
+      { path: 'b[].x', since: '11.2' },
+      { path: 'b[].y', since: '11.4' },
+    ]);
+  });
 });
 
 describe('compareResponse', () => {

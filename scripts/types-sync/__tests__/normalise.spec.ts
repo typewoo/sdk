@@ -192,6 +192,26 @@ describe('normaliseJsonSchema – anyOf/oneOf nullable unwrapping', () => {
   });
 });
 
+describe('normaliseJsonSchema – a list or an object', () => {
+  it('describes the elements of the list', () => {
+    const item = { type: 'object', properties: { key: { type: 'string' } } };
+    const schema = {
+      type: 'object',
+      properties: {
+        data: {
+          anyOf: [
+            { type: 'array', items: item },
+            { type: 'object', additionalProperties: item },
+          ],
+        },
+      },
+    };
+    const { fields } = normaliseJsonSchema(schema);
+    expect(fields['data'].type).toBe('array');
+    expect(fields['data[].key'].type).toBe('string');
+  });
+});
+
 // ─── enum ─────────────────────────────────────────────────────────────────────
 
 describe('normaliseJsonSchema – enum', () => {

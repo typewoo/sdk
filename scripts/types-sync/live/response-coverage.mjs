@@ -93,7 +93,7 @@ export function computeLiveCoverage({
       );
       continue;
     }
-    const seen = new Set(recorded.flatMap((r) => r.seen));
+    const seen = new Set(recorded.flatMap((r) => r.seen.map(anyForm)));
     open.push(
       ...[...new Set(recorded.flatMap((r) => r.open))]
         .sort()
@@ -101,10 +101,12 @@ export function computeLiveCoverage({
     );
 
     const missing = [];
-    for (const { path, since, removedIn } of declaredFields(zod)) {
+    for (const field of declaredFields(zod)) {
+      const { since, removedIn } = field;
+      const path = anyForm(field.path);
       if (since && compareVersions(wcVersion, since) < 0) continue;
       if (removedIn && compareVersions(wcVersion, removedIn) >= 0) continue;
-      if (seen.has(path)) continue;
+      if (seen.has(path) || missing.includes(path)) continue;
       // Its children were not seen either; naming the parent is enough.
       if (missing.some((parent) => isInside(path, parent))) continue;
       missing.push(path);
@@ -190,6 +192,14 @@ export function computeLiveCoverage({
   }
 
   return { findings, wcVersion, open };
+}
+
+/**
+ * A value can be a list in some versions and an object in others, e.g.
+ * `item_data[].key` and `item_data.*.key`. Seeing one of them is enough.
+ */
+function anyForm(path) {
+  return path.replaceAll('.*', '[]');
 }
 
 function isInside(path, parent) {

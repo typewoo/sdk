@@ -350,8 +350,11 @@ export function normaliseJsonSchema(root) {
       }
       // Walk object elements of arrays too, as `field[].child`, so element
       // shapes such as line_items, meta_data or images are compared.
-      if (desc.type === 'array' && traversable?.items) {
-        const items = unwrapOneOfNull(traversable.items) ?? traversable.items;
+      const list = traversable?.anyOf
+        ? traversable.anyOf.find((branch) => branch.type === 'array')
+        : traversable;
+      if (desc.type === 'array' && list?.items) {
+        const items = unwrapOneOfNull(list.items) ?? list.items;
         // Only object elements: WC sometimes attaches `properties` to items
         // declared as another type (leaderboard `rows` is an array of arrays).
         const itemType = nodeType(items).type;

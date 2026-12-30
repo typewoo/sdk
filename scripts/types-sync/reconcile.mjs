@@ -191,14 +191,7 @@ export function reconcileAcrossVersions({
     // Honour known upstream schema bugs: fields where WC's published type is
     // wrong and the SDK follows what the live API actually sends. Each entry
     // carries a reason that's shown in the report.
-    // By default an entry covers type mismatches on the field itself; it can
-    // list other drift kinds, which then also apply to the field's children.
-    const schemaBug = (registryEntry?.knownSchemaBugs ?? []).find((b) =>
-      b.driftKinds
-        ? b.driftKinds.includes(d.driftKind) &&
-          (d.field === b.field || d.field.startsWith(`${b.field}.`))
-        : d.driftKind === 'type-mismatch' && d.field === b.field
-    );
+    const schemaBug = findSchemaBug(registryEntry, d);
     if (schemaBug) {
       reconciled.severity = 'info';
       reconciled.provenance = {
@@ -255,4 +248,18 @@ function semverCompare(a, b) {
     if (x !== y) return x - y;
   }
   return 0;
+}
+
+/**
+ * The `knownSchemaBugs` entry that covers a drift. By default an entry covers
+ * type mismatches on the field itself; it can list other drift kinds, which
+ * then also apply to the field's children.
+ */
+export function findSchemaBug(registryEntry, { driftKind, field }) {
+  return registryEntry?.knownSchemaBugs?.find((bug) =>
+    bug.driftKinds
+      ? bug.driftKinds.includes(driftKind) &&
+        (field === bug.field || field.startsWith(`${bug.field}.`))
+      : driftKind === 'type-mismatch' && field === bug.field
+  );
 }
