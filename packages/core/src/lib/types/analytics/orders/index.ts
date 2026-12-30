@@ -2,6 +2,7 @@ import { schemaRegistry } from '../../schema-registry.js';
 import {
   ANALYTICS_STATS_INTERVAL_ID_BUG,
   ANALYTICS_STATS_SEGMENT_LABEL_FIELDS,
+  analyticsStatsFieldPaths,
 } from '../stats.shared.js';
 import {
   AnalyticsOrderSchema,
@@ -27,7 +28,16 @@ schemaRegistry.add(AnalyticsOrdersStatsResponseSchema, {
   surface: 'analytics',
   route: '/wc-analytics/reports/orders/stats',
   kind: 'response',
-  undocumented: ANALYTICS_STATS_SEGMENT_LABEL_FIELDS,
+  undocumented: [
+    ...ANALYTICS_STATS_SEGMENT_LABEL_FIELDS,
+    ...analyticsStatsFieldPaths([
+      'gross_sales',
+      'total_sales',
+      'refunds',
+      'taxes',
+      'shipping',
+    ]),
+  ],
   knownSchemaBugs: [ANALYTICS_STATS_INTERVAL_ID_BUG],
 });
 schemaRegistry.add(AnalyticsOrdersStatsQueryParamsSchema, {

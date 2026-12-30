@@ -76,6 +76,18 @@ export const ANALYTICS_STATS_SEGMENT_LABEL_FIELDS = [
 ];
 
 /**
+ * Paths of `fields` in every stats object of a stats response: the totals, the
+ * interval subtotals and their segments. For fields that WC's schema omits.
+ */
+export const analyticsStatsFieldPaths = (fields: string[]): string[] =>
+  [
+    'totals',
+    'totals.segments[].subtotals',
+    'intervals[].subtotals',
+    'intervals[].subtotals.segments[].subtotals',
+  ].flatMap((parent) => fields.map((field) => `${parent}.${field}`));
+
+/**
  * Registry acks for reports (products, variations) whose WC schema copies the
  * interval enum onto `segment_label`, which is really a free-text name.
  */

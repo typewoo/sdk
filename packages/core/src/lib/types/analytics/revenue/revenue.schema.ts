@@ -15,6 +15,12 @@ const revenueStatsFields = {
   taxes: z.number().describe('Total of taxes.'),
   shipping: z.number().describe('Total of shipping.'),
   net_revenue: z.number().describe('Net sales.'),
+  avg_items_per_order: z
+    .number()
+    .optional()
+    .describe('Average items per order.'),
+  avg_order_value: z.number().optional().describe('Average order value.'),
+  total_customers: z.number().optional().describe('Total distinct customers.'),
 };
 
 /**

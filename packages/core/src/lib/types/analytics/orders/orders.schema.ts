@@ -14,6 +14,11 @@ const orderStatsFields = {
   avg_order_value: z.number().describe('Average order value.'),
   total_customers: z.number().describe('Total distinct customers.'),
   products: z.number().optional().describe('Number of distinct products sold.'),
+  gross_sales: z.number().optional().describe('Gross sales.'),
+  total_sales: z.number().optional().describe('Total sales.'),
+  refunds: z.number().optional().describe('Total of refunds.'),
+  taxes: z.number().optional().describe('Total of taxes.'),
+  shipping: z.number().optional().describe('Total of shipping.'),
 };
 
 /**
