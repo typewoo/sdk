@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 45
     outputs:
       version: ${{ steps.window.outputs.oldest }}
-      # Empty when the environment did not start, which is not drift.
+      # Empty when the job stopped before the tests ended.
       result: ${{ steps.result.outputs.result }}
     steps:
       - uses: actions/checkout@v6
@@ -70,7 +70,7 @@ jobs:
 
   track:
     needs: live
-    if: ${{ always() && needs.live.outputs.result != '' }}
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       issues: write
@@ -78,7 +78,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       VERSION: ${{ needs.live.outputs.version }}
-      RESULT: ${{ needs.live.outputs.result }}
+      # Without a result the run broke before the end, e.g. the store did not start.
+      RESULT: ${{ needs.live.outputs.result || 'incomplete' }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - name: Open, update or close the tracking issue
@@ -96,8 +97,13 @@ jobs:
             exit 0
           fi
 
-          title="Live tests fail on WooCommerce $VERSION"
-          body="The live suites or \`pnpm types:sync:responses\` fail against WooCommerce \`$VERSION\`, the oldest version we support. See the [run]($RUN_URL)."
+          if [ "$RESULT" = failed ]; then
+            title="Live tests fail on WooCommerce $VERSION"
+            body="The live suites or \`pnpm types:sync:responses\` fail against WooCommerce \`$VERSION\`, the oldest version we support. See the [run]($RUN_URL)."
+          else
+            title="Live tests did not run on the oldest supported WooCommerce"
+            body="The weekly run stopped before the live tests ended, e.g. because the store did not start, so nothing was checked. See the [run]($RUN_URL)."
+          fi
           if [ -n "$existing" ]; then
             gh issue edit "$existing" --title "$title" --body "$body"
           else
