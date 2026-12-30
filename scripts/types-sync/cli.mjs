@@ -39,7 +39,8 @@ import { createJiti } from 'jiti';
 
 import { captureUpstream } from './capture-upstream.mjs';
 import { introspectZodSchema } from './introspect-zod.mjs';
-import { diffPair, summarise } from './diff.mjs';
+import { summarise } from './diff.mjs';
+import { diffEntryAgainstSnapshot, upstreamSchemaFor } from './diff-entry.mjs';
 import { checkFieldVersions } from './field-versions.mjs';
 import { writeJson, writeMarkdown, assignDriftIds } from './report.mjs';
 import { sortKeysDeep } from './normalise.mjs';
@@ -197,29 +198,10 @@ function loadSupportWindow() {
   }
 }
 
-/** The snapshot's schema for a registry entry, or null if WC publishes none. */
-function upstreamSchemaFor(entry, snapshot) {
-  const upstreamRoute = snapshot.surfaces?.[entry.surface]?.[entry.route];
-  if (!upstreamRoute) return null;
-  if (entry.kind === 'response') return upstreamRoute.response ?? null;
-  if (entry.kind === 'query') {
-    return upstreamRoute.query?.[entry.method ?? 'GET'] ?? null;
-  }
-  if (entry.kind !== 'request') return null;
-  // Explicit method — look up only that method; no fallback so we don't
-  // silently compare a POST schema against a PUT/PATCH schema.
-  if (entry.method) return upstreamRoute.request?.[entry.method] ?? null;
-  // No method specified — try POST, then PUT, then PATCH.
-  return (
-    upstreamRoute.request?.POST ??
-    upstreamRoute.request?.PUT ??
-    upstreamRoute.request?.PATCH ??
-    null
-  );
-}
-
 /** Check the WC versions an entry's fields declare against every snapshot. */
 function checkEntryFieldVersions(entry, snapshots) {
+  // The published schemas describe something else, and so do their versions.
+  if (entry.wrongUpstreamSchema) return [];
   let sdkFields;
   try {
     sdkFields = introspectZodSchema(entry.zod, entry.kind).fields;
@@ -230,78 +212,6 @@ function checkEntryFieldVersions(entry, snapshots) {
     [...snapshots].map(([v, snap]) => [v, upstreamSchemaFor(entry, snap)])
   );
   return checkFieldVersions({ entry, sdkFields, upstreamByVersion });
-}
-
-/**
- * Diff one registry entry against one snapshot. Returns the drift records.
- * Pure function — does not mutate inputs. Used by both single-version and
- * multi-version paths so the per-entry resolution logic stays in one place.
- */
-function diffEntryAgainstSnapshot(entry, snapshot, options) {
-  const drifts = [];
-  const upstreamRoute = snapshot.surfaces?.[entry.surface]?.[entry.route];
-  if (!upstreamRoute) {
-    drifts.push({
-      surface: entry.surface,
-      route: entry.route,
-      kind: entry.kind,
-      field: '<route>',
-      driftKind: 'route-missing-upstream',
-      severity: 'error',
-      sdk: { name: entry.name },
-      upstream: null,
-    });
-    return drifts;
-  }
-
-  const upstream = upstreamSchemaFor(entry, snapshot);
-
-  if (!upstream) {
-    // A registry entry can acknowledge that WC publishes no schema for this
-    // endpoint (e.g. the Store API batch response); anything else usually
-    // means the route, kind or method in the registry is wrong.
-    const acked = typeof entry.noUpstreamSchema === 'string';
-    drifts.push({
-      surface: entry.surface,
-      route: entry.route,
-      kind: entry.kind,
-      field: '<endpoint>',
-      driftKind: 'endpoint-missing-upstream',
-      severity: acked ? 'info' : 'warn',
-      sdk: { name: entry.name, method: entry.method ?? null },
-      upstream: null,
-      ...(acked && {
-        provenance: { acked: true, schemaBug: entry.noUpstreamSchema },
-      }),
-    });
-    return drifts;
-  }
-
-  let sdk;
-  try {
-    sdk = introspectZodSchema(entry.zod, entry.kind);
-  } catch (err) {
-    drifts.push({
-      surface: entry.surface,
-      route: entry.route,
-      kind: entry.kind,
-      field: '<introspection>',
-      driftKind: 'zod-introspection-failed',
-      severity: 'error',
-      sdk: { name: entry.name, error: String(err?.message ?? err) },
-      upstream: null,
-    });
-    return drifts;
-  }
-
-  return diffPair({
-    sdk,
-    upstream,
-    surface: entry.surface,
-    route: entry.route,
-    kind: entry.kind,
-    options,
-  });
 }
 
 async function runCheck(args) {
