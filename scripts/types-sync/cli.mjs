@@ -53,6 +53,8 @@ import {
   loadParamAllowlist,
   loadRouteAllowlist,
 } from './route-coverage.mjs';
+import { readServiceEndpoints } from './live/service-endpoints.mjs';
+import { computeServiceTypes, loadTypeAliases } from './service-types.mjs';
 import { pickLatestSnapshot } from './snapshots.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -92,7 +94,7 @@ async function loadRegistry() {
       'schema-map.ts did not export SCHEMA_MAP as an array — registry not loaded'
     );
   }
-  return mod.SCHEMA_MAP;
+  return { registry: mod.SCHEMA_MAP, schemas: mod.SCHEMAS };
 }
 
 function findLatestSnapshot() {
@@ -232,7 +234,7 @@ async function runCheck(args) {
   let snapshotPath; // path of the latest/anchor snapshot for meta info
   let drifts;
 
-  const registry = await loadRegistry();
+  const { registry, schemas } = await loadRegistry();
 
   if (useWindow) {
     console.log(
@@ -342,6 +344,16 @@ async function runCheck(args) {
       )
     );
   }
+
+  // Every service must return the type registered for the endpoint it calls.
+  drifts.push(
+    ...computeServiceTypes({
+      endpoints: readServiceEndpoints(),
+      registry,
+      aliases: loadTypeAliases(),
+      schemas,
+    })
+  );
 
   const meta = {
     wcVersion: latestSnapshot.wcVersion,
@@ -458,7 +470,7 @@ async function runListRoutes(args) {
     process.exit(2);
   }
   const snapshot = JSON.parse(readFileSync(snapshotPath, 'utf8'));
-  const registry = await loadRegistry();
+  const { registry } = await loadRegistry();
   const mapped = new Set(registry.map((e) => `${e.surface} ${e.route}`));
   const lines = [];
   for (const surface of Object.keys(snapshot.surfaces ?? {}).sort()) {
@@ -486,7 +498,7 @@ async function main() {
       break;
     case 'responses': {
       const { runResponses } = await import('./live/run-responses.mjs');
-      process.exit(runResponses(await loadRegistry()) > 0 ? 1 : 0);
+      process.exit(runResponses((await loadRegistry()).registry) > 0 ? 1 : 0);
       break;
     }
     case 'list-routes':

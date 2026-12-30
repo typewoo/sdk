@@ -37,6 +37,12 @@ describe('readEndpoints', () => {
       '/wc/v3/things',
     ],
     [
+      'a constant inside another',
+      'const endpoint = `wp-json/wc/v3/things/${id}/parts`; const url = `/${endpoint}/${id}`; return this.http.get<T>(url);',
+      'GET',
+      '/wc/v3/things/{}/parts/{}',
+    ],
+    [
       'a trailing slash',
       'const url = `/${this.endpoint}/`; return this.http.get<T>(url);',
       'GET',
@@ -76,10 +82,32 @@ describe('readEndpoints', () => {
     expect(read(body)).toEqual([['run', method, path, undefined]]);
   });
 
+  it.each([
+    ['T[]', true],
+    ['T', false],
+  ])('knows whether %s is a list', (type, list) => {
+    const source = ts.createSourceFile(
+      'thing.service.ts',
+      `this.http.get<${type}>('/wp-json/wc/v3/things')`,
+      ts.ScriptTarget.Latest,
+      true
+    );
+    expect(readEndpoints(source)[0].list).toBe(list);
+  });
+
   it('names the class method around a nested request function', () => {
     const body =
       'const request = async () => { const url = `/${this.endpoint}`; return this.http.get<T>(url); };';
     expect(read(body)).toEqual([['run', 'GET', '/wc/v3/things', undefined]]);
+  });
+
+  it.each([
+    ['an unknown start', 'return this.http.get<T>(`/${base()}/batch`);'],
+    ['nothing before a value', 'return this.http.get<T>(`${base()}/batch`);'],
+  ])('says so when a URL has %s', (_, body) => {
+    expect(read(body)).toEqual([
+      ['run', 'GET', null, expect.stringContaining('base()')],
+    ]);
   });
 
   it('says so when it cannot read a URL', () => {

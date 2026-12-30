@@ -5,6 +5,7 @@
  * - declared fields that no response contained: a typo, a field WooCommerce
  *   no longer sends, or test data that is missing
  * - SDK endpoints that no test called
+ * - services that promise a list for one item, or the other way round
  * - exemptions that are no longer needed
  */
 
@@ -124,7 +125,7 @@ export function computeLiveCoverage({
 
   // ── Endpoints ─────────────────────────────────────────────────────────────
   const routes = [...new Set(responses.map((e) => e.route))];
-  for (const { service, member, method, path, error } of endpoints) {
+  for (const { service, member, method, path, error, list } of endpoints) {
     if (path === null) {
       report('error', 'endpoint-unknown', `${service}.${member}`, error);
       continue;
@@ -141,10 +142,22 @@ export function computeLiveCoverage({
       );
       continue;
     }
-    const isCalled = calls.some(
+    const answers = calls.filter(
       (c) => c.method === method && possible.includes(c.route)
     );
-    if (isCalled) continue;
+    if (answers.length > 0) {
+      if (list !== undefined && answers.some((c) => c.list !== list)) {
+        report(
+          'error',
+          'endpoint-list-mismatch',
+          subject,
+          list
+            ? 'the service promises a list, WooCommerce sends one item'
+            : 'the service promises one item, WooCommerce sends a list'
+        );
+      }
+      continue;
+    }
     const exemption = exemptions.uncalled.find(
       (e) => e.method === method && possible.includes(e.route)
     );

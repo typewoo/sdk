@@ -18,6 +18,8 @@ const KIND_TITLES = {
   'schema-never-seen': 'Schemas no live response used',
   'field-never-seen': 'Declared fields no live response contained',
   'endpoint-never-called': 'SDK endpoints no live test called',
+  'endpoint-list-mismatch':
+    'Services that promise a list for one item, or the other way round',
   'endpoint-unknown': 'SDK endpoints that could not be checked',
   'exemption-stale': 'Exemptions no longer needed',
 };

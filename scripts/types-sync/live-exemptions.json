@@ -7,6 +7,49 @@
       "addedAt": "2026-12-30"
     }
   ],
-  "unseen": [],
+  "unseen": [
+    {
+      "schema": "AdminSettingSchema",
+      "field": "placeholder",
+      "reason": "WooCommerce documents it, but drops it when it registers its own settings. A plugin that registers settings can send it.",
+      "addedAt": "2026-12-30"
+    },
+    {
+      "schema": "CartResponseSchema",
+      "field": "items[].prices.price_range.min_amount",
+      "reason": "Only a product with several prices has a range. A cart or order line is one simple product or one variation.",
+      "addedAt": "2026-12-30"
+    },
+    {
+      "schema": "CartResponseSchema",
+      "field": "items[].prices.price_range.max_amount",
+      "reason": "Only a product with several prices has a range. A cart or order line is one simple product or one variation.",
+      "addedAt": "2026-12-30"
+    },
+    {
+      "schema": "CartItemResponseSchema",
+      "field": "prices.price_range.min_amount",
+      "reason": "Only a product with several prices has a range. A cart or order line is one simple product or one variation.",
+      "addedAt": "2026-12-30"
+    },
+    {
+      "schema": "CartItemResponseSchema",
+      "field": "prices.price_range.max_amount",
+      "reason": "Only a product with several prices has a range. A cart or order line is one simple product or one variation.",
+      "addedAt": "2026-12-30"
+    },
+    {
+      "schema": "OrderResponseSchema",
+      "field": "items[].prices.price_range.min_amount",
+      "reason": "Only a product with several prices has a range. A cart or order line is one simple product or one variation.",
+      "addedAt": "2026-12-30"
+    },
+    {
+      "schema": "OrderResponseSchema",
+      "field": "items[].prices.price_range.max_amount",
+      "reason": "Only a product with several prices has a range. A cart or order line is one simple product or one variation.",
+      "addedAt": "2026-12-30"
+    }
+  ],
   "uncalled": []
 }

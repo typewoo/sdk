@@ -26,7 +26,14 @@ const endpoint = (method: string, path: string, extra = {}) => ({
 });
 const exemption = { reason: 'needs a plugin', addedAt: '2026-12-30' };
 
-function run(overrides: Record<string, unknown> = {}) {
+type Finding = {
+  severity: string;
+  kind: string;
+  subject: string;
+  message: string;
+};
+
+function findings(overrides: Record<string, unknown> = {}): Finding[] {
   const { fields, calls, exemptions, ...rest } = overrides;
   return computeLiveCoverage({
     specs: ['integration/thing.spec.ts'],
@@ -54,12 +61,10 @@ function run(overrides: Record<string, unknown> = {}) {
       ...(exemptions as object),
     },
     ...rest,
-  }).findings.map((f: { severity: string; kind: string; subject: string }) => [
-    f.severity,
-    f.kind,
-    f.subject,
-  ]);
+  }).findings;
 }
+const run = (overrides?: Record<string, unknown>) =>
+  findings(overrides).map((f) => [f.severity, f.kind, f.subject]);
 const seen = (paths: string[]) => ({
   ThingSchema: { seen: paths, open: [], exempted: [] },
 });
@@ -130,6 +135,30 @@ describe('computeLiveCoverage', () => {
         'POST /wc/v3/things (ThingService.run)',
       ],
     ]);
+  });
+
+  it.each([
+    ['one item for a list', false, 'a list'],
+    ['a list for one item', true, 'one item'],
+  ])('reports a service that promises %s', (_, list, sent) => {
+    const input = {
+      endpoints: [endpoint('GET', '/wc/v3/things', { list })],
+      calls: [{ method: 'GET', route: '/wc/v3/things', list: !list }],
+    };
+    expect(run(input)).toEqual([
+      [
+        'error',
+        'endpoint-list-mismatch',
+        'GET /wc/v3/things (ThingService.run)',
+      ],
+    ]);
+    expect(findings(input)[0].message).toContain(`sends ${sent}`);
+  });
+
+  it('accepts a service that promises what was sent', () => {
+    expect(
+      run({ endpoints: [endpoint('GET', '/wc/v3/things', { list: true })] })
+    ).toEqual([]);
   });
 
   it('reports an endpoint of a route that is not registered', () => {

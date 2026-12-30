@@ -7,6 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 
+import * as adminTypes from '../../../packages/core/src/lib/types/admin/index.js';
 import { SCHEMA_MAP } from '../schema-map.js';
 
 describe('types-sync registry', () => {
@@ -22,6 +23,18 @@ describe('types-sync registry', () => {
           `${e.name} at ${route}`
         ).toBe(true);
       }
+    }
+  });
+
+  // Vitest and the CLI list a module's exports in a different order, and the
+  // live tests' recordings refer to schemas by name.
+  it('names a schema with several export names after the first in the alphabet', () => {
+    for (const { name, zod } of SCHEMA_MAP) {
+      const names = Object.entries(adminTypes)
+        .filter(([, value]) => value === zod)
+        .map(([exportName]) => exportName)
+        .sort();
+      if (names.length > 1) expect(name).toBe(names[0]);
     }
   });
 

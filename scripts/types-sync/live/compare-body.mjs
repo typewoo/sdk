@@ -192,13 +192,32 @@ export function declaredFields(zod) {
   return [...fields.values()];
 }
 
-function responseEntry(registry, method, route) {
+/** The registered response of a route, for the method it is called with. */
+export function responseEntry(registry, method, route) {
   const entries = registry.filter(
     (e) => e.kind === 'response' && e.route === route
   );
   return (
     entries.find((e) => e.method === method) ?? entries.find((e) => !e.method)
   );
+}
+
+/**
+ * The registered responses that the items of a batch route have, e.g. those of
+ * `/wc/v3/orders` for `/wc/v3/orders/batch`.
+ */
+export function batchItemEntries(registry, route) {
+  const parent = BATCH_ITEM_ROUTE[route] ?? route.replace(/\/batch$/, '');
+  const item = responseEntry(registry, 'POST', parent);
+  // Some resources answer a deletion differently, on their single-item route.
+  const deleted = registry.find(
+    (e) =>
+      e.kind === 'response' &&
+      e.method === 'DELETE' &&
+      e.route.startsWith(`${parent}/(?P<`) &&
+      !e.route.slice(parent.length + 1).includes('/')
+  );
+  return { create: item, update: item, delete: deleted ?? item };
 }
 
 /**
@@ -264,19 +283,8 @@ export function compareResponse({ method, url, body, requestBody }, registry) {
     return results;
   }
 
-  const parent = BATCH_ITEM_ROUTE[route] ?? route.replace(/\/batch$/, '');
-  const itemEntry = responseEntry(registry, 'POST', parent);
-  // Some resources answer a deletion differently, on their single-item route.
-  const deleteEntry =
-    registry.find(
-      (e) =>
-        e.kind === 'response' &&
-        e.method === 'DELETE' &&
-        e.route.startsWith(`${parent}/(?P<`) &&
-        !e.route.slice(parent.length + 1).includes('/')
-    ) ?? itemEntry;
-  for (const operation of ['create', 'update', 'delete']) {
-    const at = operation === 'delete' ? deleteEntry : itemEntry;
+  const itemEntries = batchItemEntries(registry, route);
+  for (const [operation, at] of Object.entries(itemEntries)) {
     if (!at) continue;
     // A failed item is `{ id, error }`.
     const items = (body?.[operation] ?? []).filter((item) => !item?.error);

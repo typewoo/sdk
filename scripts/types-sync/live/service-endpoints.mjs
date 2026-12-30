@@ -19,6 +19,9 @@ export const SERVICES_DIR = fileURLToPath(
 
 const VERBS = new Set(['get', 'post', 'put', 'delete']);
 
+/** Where the endpoints the SDK calls live. */
+const API_ROOT = /^\/(wc|wc-analytics|typewoo)\//;
+
 /** Stands for a path parameter, e.g. `/wc/v3/orders/{}`. */
 const PARAM = '{}';
 
@@ -51,6 +54,7 @@ export function readServiceEndpoints(dir = SERVICES_DIR) {
  * @returns {{
  *   service: string, member: string, method: string,
  *   path: string | null, error?: string,
+ *   list: boolean,  // whether its type is a list
  *   call: ts.CallExpression,
  * }[]}
  */
@@ -76,20 +80,27 @@ function isHttpCall(node) {
 function describeCall(call, source) {
   const method = findParent(call, ts.isMethodDeclaration);
   const service = findParent(call, ts.isClassDeclaration);
+  const type = call.typeArguments?.[0];
   const endpoint = {
     service: service?.name?.text ?? source.fileName,
     member: method?.name.getText() ?? '?',
     method: call.expression.name.text.toUpperCase(),
+    list: !!type && ts.isArrayTypeNode(type),
     call,
   };
   try {
-    const url = readUrl(call.arguments[0], service, call);
-    return { ...endpoint, path: restPath(url) };
+    const url = call.arguments[0];
+    const path = restPath(readUrl(url, service, call));
+    if (!API_ROOT.test(path)) throw unreadable(resolveConstant(url, call));
+    return { ...endpoint, path };
   } catch (err) {
     if (!(err instanceof UnreadableUrl)) throw err;
     return { ...endpoint, path: null, error: err.message };
   }
 }
+
+const unreadable = (node) =>
+  new UnreadableUrl(`cannot read the URL \`${node.getText()}\``);
 
 function findParent(node, matches) {
   let at = node.parent;
@@ -100,16 +111,16 @@ function findParent(node, matches) {
 /** The URL up to its query, with path parameters as `{}`. */
 function readUrl(node, service, call) {
   if (ts.isStringLiteralLike(node)) return node.text;
-  if (ts.isIdentifier(node)) {
-    const value = findConstant(node.text, call);
-    if (value) return readUrl(value, service, call);
-  }
+  const value = resolveConstant(node, call);
+  if (value !== node) return readUrl(value, service, call);
   if (ts.isTemplateExpression(node)) {
     let url = node.head.text;
     for (const { expression, literal } of node.templateSpans) {
       if (url.includes('?')) break;
-      const property = readProperty(expression, service);
-      if (property !== undefined) url += property;
+      const text =
+        readProperty(expression, service) ??
+        readPart(expression, service, call);
+      if (text) url += text;
       else if (url.endsWith('/')) url += PARAM;
       // `/orders/${id}${query}`: what follows a complete segment is the query.
       else break;
@@ -117,7 +128,21 @@ function readUrl(node, service, call) {
     }
     return url.split('?')[0];
   }
-  throw new UnreadableUrl(`cannot read the URL \`${node.getText()}\``);
+  throw unreadable(node);
+}
+
+/** The text of a constant inside a URL, e.g. `const endpoint = '…'`. */
+function readPart(node, service, call) {
+  const value = resolveConstant(node, call);
+  return value !== node &&
+    (ts.isStringLiteralLike(value) || ts.isTemplateExpression(value))
+    ? readUrl(value, service, call)
+    : undefined;
+}
+
+/** What a `const` was set to, or the node itself. */
+function resolveConstant(node, call) {
+  return (ts.isIdentifier(node) && findConstant(node.text, call)) || node;
 }
 
 /** The initialiser of `const <name>` in the functions around the call. */
