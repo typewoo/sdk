@@ -1,4 +1,5 @@
 import { expect } from 'vitest';
+// eslint-disable-next-line @nx/enforce-module-boundaries -- not a package
 import { compareVersions } from '../../../../../../scripts/types-sync/field-versions.mjs';
 import { createTypewoo } from '../../../index.js';
 import type { TypewooClient } from '../../../index.js';
