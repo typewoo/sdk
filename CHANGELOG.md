@@ -1,3 +1,49 @@
+## 4.4.0 (2026-12-30)
+
+### 🚀 Features
+
+- **core:** emit cart:updated after storing extension data ([9f29a7f](https://github.com/typewoo/sdk/commit/9f29a7f))
+- **types-sync:** acknowledge empty and wrong published schemas ([4eaeef8](https://github.com/typewoo/sdk/commit/4eaeef8))
+- **types-sync:** fail when a route's response is never compared ([0f6b4be](https://github.com/typewoo/sdk/commit/0f6b4be))
+- **types-sync:** check every live response against our types ([17392dc](https://github.com/typewoo/sdk/commit/17392dc))
+- **types-sync:** report fields and endpoints no live test reached ([a1a49c9](https://github.com/typewoo/sdk/commit/a1a49c9))
+- **types-sync:** check the response type every service promises ([08ebd99](https://github.com/typewoo/sdk/commit/08ebd99))
+
+### 🩹 Fixes
+
+- **core:** type the cart extensions response as the cart ([d2de84d](https://github.com/typewoo/sdk/commit/d2de84d))
+- **core:** declare the gateway setup fields WooCommerce returns ([b7f6449](https://github.com/typewoo/sdk/commit/b7f6449))
+- **core:** declare order fields WooCommerce returns but does not document ([47c4a25](https://github.com/typewoo/sdk/commit/47c4a25))
+- **core:** declare all totals of the order and revenue stats ([6c70fc2](https://github.com/typewoo/sdk/commit/6c70fc2))
+- **core:** type permanently deleted product reviews ([931ebd1](https://github.com/typewoo/sdk/commit/931ebd1))
+- **core:** remove create_account from the checkout response ([66ed217](https://github.com/typewoo/sdk/commit/66ed217))
+- **core:** type attributes that exist on one product only ([8a78c2f](https://github.com/typewoo/sdk/commit/8a78c2f))
+- **core:** declare analytics report fields WooCommerce does not document ([c7a8b77](https://github.com/typewoo/sdk/commit/c7a8b77))
+- **core:** correct order, customer, webhook and checkout response types ([254fb76](https://github.com/typewoo/sdk/commit/254fb76))
+- **core:** correct Store API response types ([1d3cbed](https://github.com/typewoo/sdk/commit/1d3cbed))
+- **core:** return the attribute itself from the product attributes service ([1e09cbc](https://github.com/typewoo/sdk/commit/1e09cbc))
+- **core:** correct product, analytics and system status response types ([fcf8111](https://github.com/typewoo/sdk/commit/fcf8111))
+- **core:** type order item data as WooCommerce sends it ([6238727](https://github.com/typewoo/sdk/commit/6238727))
+- **core:** make the operations of batch responses optional ([5fcf7ef](https://github.com/typewoo/sdk/commit/5fcf7ef))
+- **core:** type the extended_info of the analytics reports ([c03ac5e](https://github.com/typewoo/sdk/commit/c03ac5e))
+- **types-sync:** keep errors when older versions publish no schema ([4060dff](https://github.com/typewoo/sdk/commit/4060dff))
+- **types-sync:** understand fields that differ between versions ([617acc8](https://github.com/typewoo/sdk/commit/617acc8))
+- **types-sync:** catch what the response checks let through ([5e6d940](https://github.com/typewoo/sdk/commit/5e6d940))
+- **types-sync:** show what a live response was when it is not JSON ([7327faf](https://github.com/typewoo/sdk/commit/7327faf))
+
+### 🧹 Chores
+
+- **deps:** update pnpm to v10.34.10 ([fecbdef](https://github.com/typewoo/sdk/commit/fecbdef))
+- **deps:** update swc monorepo ([73a53c5](https://github.com/typewoo/sdk/commit/73a53c5))
+- **deps:** update dependency @types/node to v24.19.5 ([34ed443](https://github.com/typewoo/sdk/commit/34ed443))
+- **deps:** update typescript-eslint monorepo to v8.77.0 ([6bf956d](https://github.com/typewoo/sdk/commit/6bf956d))
+- **deps:** update dependency eslint-plugin-playwright to v2.12.3 ([c33e001](https://github.com/typewoo/sdk/commit/c33e001))
+- **deps:** update dependency postcss to v8.5.35 ([dab408f](https://github.com/typewoo/sdk/commit/dab408f))
+- **deps:** update dependency rimraf to v6.1.6 ([38f9cdb](https://github.com/typewoo/sdk/commit/38f9cdb))
+- **deps:** update dependency ts-jest to v29.4.16 ([024f809](https://github.com/typewoo/sdk/commit/024f809))
+- **deps:** update dependency vite to v6.4.6 ([d63f10a](https://github.com/typewoo/sdk/commit/d63f10a))
+- **types-sync:** add WooCommerce 11.4.2 to support window ([6f1f382](https://github.com/typewoo/sdk/commit/6f1f382))
+
 ## 4.3.1 (2026-12-24)
 
 ### 🩹 Fixes
