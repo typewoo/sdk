@@ -342,6 +342,12 @@ if wp plugin is-active woocommerce >/dev/null 2>&1; then
   # Ensure test coupons always present (idempotent)
   log "Ensuring test coupons (SUMMER10, PERCENT15)..."
   wp eval-file /scripts/ensure-test-coupons.php || true
+
+  # One of everything the live tests check a response for (guarded internally)
+  log "Creating response fixtures..."
+  if ! wp eval-file /scripts/seed-response-fixtures.php; then
+    fail "Response fixtures script errored."
+  fi
   
   # Create REST API keys for testing (idempotent)
   log "Creating WooCommerce REST API keys for testing..."

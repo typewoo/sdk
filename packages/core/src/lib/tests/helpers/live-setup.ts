@@ -57,7 +57,11 @@ axios.create = (...args): AxiosInstance => {
 function failOnFindings(): void {
   const findings = unreported;
   unreported = [];
-  expect(findings, 'WooCommerce and our types disagree').toEqual([]);
+  // In the message too: vitest prints failures with the same message only once.
+  expect(
+    findings,
+    `WooCommerce and our types disagree:\n${findings.join('\n')}`
+  ).toEqual([]);
 }
 
 afterEach(failOnFindings);
