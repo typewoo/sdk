@@ -1,9 +1,7 @@
 /**
- * Route-coverage check. Detects upstream routes the SDK does not model.
- *
- * Pairs with the registry-completeness test (which enforces SDK→upstream
- * mapping). This module enforces the reverse direction: every upstream route
- * must be either registered in schema-map.ts or explicitly allowlisted.
+ * Coverage checks. The field diff only sees what is registered; these find what
+ * is not: upstream routes the SDK does not model, and the parameters and
+ * responses of registered routes that nothing compares.
  */
 
 import { readFileSync } from 'node:fs';

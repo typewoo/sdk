@@ -121,6 +121,10 @@ Each `DriftRecord` has: `surface`, `route`, `kind` (response/request/query), `fi
 | ------------------------------ | --------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `missing-in-sdk`               | error / error / error                         | Field exists in WC upstream but not in the SDK Zod schema.                         |
 | `param-missing-sdk`            | — / error / error                             | WC accepts a parameter on a registered route that has no query/request schema.     |
+| `response-missing-sdk`         | error / — / —                                 | A registered route has no response schema, so nothing compares its response.       |
+| `endpoint-missing-upstream`    | warn / warn / warn                            | WC publishes no schema here. `info` with `noUpstreamSchema`.                       |
+| `endpoint-wrong-upstream`      | info / info / info                            | `wrongUpstreamSchema`: WC publishes a schema for something else.                   |
+| `ack-stale`                    | warn / warn / warn                            | `noUpstreamSchema` or `wrongUpstreamSchema` no longer applies: remove it.          |
 | `extra-in-sdk`                 | error / error / error                         | Field exists in SDK Zod schema but not in upstream WC. SDK is fabricating a field. |
 | `type-mismatch`                | error / error / error                         | Primary type disagrees (e.g., SDK says `string`, WC says `integer`).               |
 | `enum-drift`                   | error / error / error                         | Enum values differ between SDK and WC.                                             |

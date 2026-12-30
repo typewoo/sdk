@@ -21,7 +21,11 @@ For every `(zodSchema, route, kind)` tuple registered in `schema-map.ts`:
    for its query or body, every parameter WC accepts there must be allowlisted
    under `params` in `route-allowlist.json`. The rest emit
    `param-missing-sdk` records (severity `error`).
-7. Writes `out/drift.json` and `out/drift.md`. Exits non-zero on any `error`
+7. Runs the response-coverage check: every registered route needs a response
+   schema. The rest emit `response-missing-sdk` records (severity `error`).
+   There is no allowlist; see `noUpstreamSchema` and `wrongUpstreamSchema`
+   [below](#acknowledging-intentional-differences).
+8. Writes `out/drift.json` and `out/drift.md`. Exits non-zero on any `error`
    severity row.
 
 The diff engine is surface-agnostic: admin (`wc/v3`), store (`wc/store/v1`),
@@ -57,10 +61,9 @@ pnpm types:sync:routes
 
 ## Adding a new resource
 
-Add a row (or three) to `schema-map.ts`. The completeness test
-(`__tests__/registry.spec.ts`) will warn (`TYPES_SYNC_REGISTRY=warn`, default)
-or fail (`TYPES_SYNC_REGISTRY=strict`, used in CI) when an exported schema
-isn't mapped.
+Call `schemaRegistry.add(schema, { ... })` in the `index.ts` of the resource, once
+for its response, once for its query and once per request body. `check` fails
+when a route is missing, or when its response or parameters are.
 
 A schema has one registry entry, but many routes share a shape: the
 single-item route of a collection, `/duplicate`, every `/batch` response.
@@ -104,7 +107,8 @@ in the report:
 | `openEnums: [field]`                                | WC's enum depends on site configuration (e.g. `payment_method` lists enabled gateways); the SDK uses a string. |
 | `undocumented: [field]`                             | The live API accepts or returns a field WC's schema omits (e.g. checkout `payment_data`).                      |
 | `knownSchemaBugs: [{ field, reason, driftKinds? }]` | WC's published type is wrong and the SDK follows the live API. `driftKinds` widens it beyond type mismatches.  |
-| `noUpstreamSchema: reason`                          | WC publishes no schema for the endpoint at all (e.g. the Store API batch response).                            |
+| `noUpstreamSchema: reason`                          | WC publishes no schema for the endpoint, or an empty one (e.g. `/cart/extensions`). Stale once it does.        |
+| `wrongUpstreamSchema: reason`                       | WC publishes a schema for something else than the response (e.g. `/products/{id}/duplicate`).                  |
 | `deprecated: { fields }`                            | A field is kept for older WC versions in the support window.                                                   |
 
 Some differences are never reported, because WooCommerce's schema carries
