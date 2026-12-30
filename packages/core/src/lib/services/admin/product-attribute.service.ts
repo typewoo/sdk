@@ -121,6 +121,8 @@ export class AdminProductAttributeService extends BaseService {
 
   /**
    * Batch create/update/delete product attributes
+   *
+   * The response only has the operations that were sent.
    */
   async batch(
     operations: {
@@ -131,17 +133,17 @@ export class AdminProductAttributeService extends BaseService {
     options?: RequestOptions
   ): Promise<
     ApiResult<{
-      create: AdminProductAttributeEntity[];
-      update: AdminProductAttributeEntity[];
-      delete: AdminProductAttributeEntity[];
+      create?: AdminProductAttributeEntity[];
+      update?: AdminProductAttributeEntity[];
+      delete?: AdminProductAttributeEntity[];
     }>
   > {
     const url = `/${this.endpoint}/batch`;
     const { data, error } = await this.http.post<
       {
-        create: AdminProductAttributeEntity[];
-        update: AdminProductAttributeEntity[];
-        delete: AdminProductAttributeEntity[];
+        create?: AdminProductAttributeEntity[];
+        update?: AdminProductAttributeEntity[];
+        delete?: AdminProductAttributeEntity[];
       },
       typeof operations
     >(url, operations, options);

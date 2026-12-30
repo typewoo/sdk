@@ -197,12 +197,12 @@ const { data, error } = await sdk.admin.customers.batch({
   delete: [456, 789],
 });
 
-console.log('Created:', data?.create.length);
-console.log('Updated:', data?.update.length);
-console.log('Deleted:', data?.delete.length);
+console.log('Created:', data?.create?.length);
+console.log('Updated:', data?.update?.length);
+console.log('Deleted:', data?.delete?.length);
 ```
 
-**Returns:** `Promise<ApiResult<{ create: AdminCustomer[]; update: AdminCustomer[]; delete: AdminCustomer[] }>>`
+**Returns:** `Promise<ApiResult<{ create?: AdminCustomer[]; update?: AdminCustomer[]; delete?: AdminCustomer[] }>>`. Only the operations you send are in the response.
 
 ### `downloads(id, options?)`
 

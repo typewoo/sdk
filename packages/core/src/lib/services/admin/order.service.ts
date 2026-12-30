@@ -126,6 +126,8 @@ export class AdminOrderService extends BaseService {
 
   /**
    * Batch create/update/delete orders
+   *
+   * The response only has the operations that were sent.
    */
   async batch(
     operations: {
@@ -136,17 +138,17 @@ export class AdminOrderService extends BaseService {
     options?: RequestOptions
   ): Promise<
     ApiResult<{
-      create: AdminOrder[];
-      update: AdminOrder[];
-      delete: AdminOrder[];
+      create?: AdminOrder[];
+      update?: AdminOrder[];
+      delete?: AdminOrder[];
     }>
   > {
     const url = `/${this.endpoint}/batch`;
     const { data, error } = await this.http.post<
       {
-        create: AdminOrder[];
-        update: AdminOrder[];
-        delete: AdminOrder[];
+        create?: AdminOrder[];
+        update?: AdminOrder[];
+        delete?: AdminOrder[];
       },
       typeof operations
     >(url, operations, options);

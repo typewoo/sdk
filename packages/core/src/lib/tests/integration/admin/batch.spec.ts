@@ -21,6 +21,8 @@ async function roundTrip(
   change: object
 ) {
   const created = await ok(batch({ create: [item as never] }));
+  // Only what was sent is in the answer.
+  expect(Object.keys(created)).toEqual(['create']);
   const [id] = ids(created.create);
   expect(id).toBeGreaterThan(0);
 

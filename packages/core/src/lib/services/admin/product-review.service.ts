@@ -133,6 +133,8 @@ export class AdminProductReviewService extends BaseService {
 
   /**
    * Batch create/update/delete product reviews
+   *
+   * The response only has the operations that were sent.
    */
   async batch(
     operations: {
@@ -143,17 +145,17 @@ export class AdminProductReviewService extends BaseService {
     options?: RequestOptions
   ): Promise<
     ApiResult<{
-      create: AdminProductReview[];
-      update: AdminProductReview[];
-      delete: AdminProductReviewDeleted[];
+      create?: AdminProductReview[];
+      update?: AdminProductReview[];
+      delete?: AdminProductReviewDeleted[];
     }>
   > {
     const url = `/${this.endpoint}/batch`;
     const { data, error } = await this.http.post<
       {
-        create: AdminProductReview[];
-        update: AdminProductReview[];
-        delete: AdminProductReviewDeleted[];
+        create?: AdminProductReview[];
+        update?: AdminProductReview[];
+        delete?: AdminProductReviewDeleted[];
       },
       typeof operations
     >(url, operations, options);

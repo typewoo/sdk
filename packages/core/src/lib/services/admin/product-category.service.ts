@@ -121,6 +121,8 @@ export class AdminProductCategoryService extends BaseService {
 
   /**
    * Batch create/update/delete product categories
+   *
+   * The response only has the operations that were sent.
    */
   async batch(
     operations: {
@@ -131,17 +133,17 @@ export class AdminProductCategoryService extends BaseService {
     options?: RequestOptions
   ): Promise<
     ApiResult<{
-      create: AdminTaxonomyCategory[];
-      update: AdminTaxonomyCategory[];
-      delete: AdminTaxonomyCategory[];
+      create?: AdminTaxonomyCategory[];
+      update?: AdminTaxonomyCategory[];
+      delete?: AdminTaxonomyCategory[];
     }>
   > {
     const url = `/${this.endpoint}/batch`;
     const { data, error } = await this.http.post<
       {
-        create: AdminTaxonomyCategory[];
-        update: AdminTaxonomyCategory[];
-        delete: AdminTaxonomyCategory[];
+        create?: AdminTaxonomyCategory[];
+        update?: AdminTaxonomyCategory[];
+        delete?: AdminTaxonomyCategory[];
       },
       typeof operations
     >(url, operations, options);

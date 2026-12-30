@@ -118,6 +118,8 @@ export class AdminShippingClassService extends BaseService {
 
   /**
    * Batch create/update/delete shipping classes
+   *
+   * The response only has the operations that were sent.
    */
   async batch(
     operations: {
@@ -128,17 +130,17 @@ export class AdminShippingClassService extends BaseService {
     options?: RequestOptions
   ): Promise<
     ApiResult<{
-      create: AdminShippingClass[];
-      update: AdminShippingClass[];
-      delete: AdminShippingClass[];
+      create?: AdminShippingClass[];
+      update?: AdminShippingClass[];
+      delete?: AdminShippingClass[];
     }>
   > {
     const url = `/${this.endpoint}/batch`;
     const { data, error } = await this.http.post<
       {
-        create: AdminShippingClass[];
-        update: AdminShippingClass[];
-        delete: AdminShippingClass[];
+        create?: AdminShippingClass[];
+        update?: AdminShippingClass[];
+        delete?: AdminShippingClass[];
       },
       typeof operations
     >(url, operations, options);

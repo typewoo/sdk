@@ -113,6 +113,8 @@ export class AdminWebhookService extends BaseService {
 
   /**
    * Batch create/update/delete webhooks
+   *
+   * The response only has the operations that were sent.
    */
   async batch(
     operations: {
@@ -123,17 +125,17 @@ export class AdminWebhookService extends BaseService {
     options?: RequestOptions
   ): Promise<
     ApiResult<{
-      create: AdminWebhook[];
-      update: AdminWebhook[];
-      delete: AdminWebhook[];
+      create?: AdminWebhook[];
+      update?: AdminWebhook[];
+      delete?: AdminWebhook[];
     }>
   > {
     const url = `/${this.endpoint}/batch`;
     const { data, error } = await this.http.post<
       {
-        create: AdminWebhook[];
-        update: AdminWebhook[];
-        delete: AdminWebhook[];
+        create?: AdminWebhook[];
+        update?: AdminWebhook[];
+        delete?: AdminWebhook[];
       },
       typeof operations
     >(url, operations, options);
