@@ -30,6 +30,19 @@ describe('compareBody', () => {
     ]);
   });
 
+  it('shows the start of an answer that is text instead of JSON', () => {
+    const answer =
+      '<p><strong>WordPress database error:</strong>\n[Unknown column]</p>{"id":1}';
+    expect(compareBody(Item, answer).issues).toEqual([
+      {
+        rule: 'mismatch',
+        path: '',
+        message:
+          'not JSON: WordPress database error: [Unknown column] {"id":1}',
+      },
+    ]);
+  });
+
   it('compares each item of a list with the item schema', () => {
     expect(issuesOf(Item, [{ id: 1 }, { id: 2, extra: 1 }])).toEqual([
       ['undeclared', 'extra'],

@@ -87,6 +87,14 @@ function isDescribed(node) {
   return !!node && typeof node === 'object' && Object.keys(node).length > 0;
 }
 
+/** The start of an answer that is text, e.g. a PHP or database error. */
+const excerpt = (text) =>
+  text
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 300);
+
 const join = (path, name) => (path ? `${path}.${name}` : name);
 
 /**
@@ -146,6 +154,10 @@ export function compareBody(zod, body) {
 
   for (const item of bodies) {
     const parsed = zod.safeParse(item);
+    if (!parsed.success && item === body && typeof body === 'string' && body) {
+      report('mismatch', '', `not JSON: ${excerpt(body)}`);
+      continue;
+    }
     for (const issue of parsed.error?.issues ?? []) {
       const path = issue.path.reduce(
         (at, key) => (typeof key === 'number' ? `${at}[]` : join(at, key)),
