@@ -175,6 +175,8 @@ The route is registered for its query or body only, so nothing compares its resp
 
 `sdk` is the type in the service's `this.http.<verb><T>()` call, `upstream` is the schema registered for the route, or why the URL could not be read. Use the type inferred from the registered schema, in the call and in the method's return type. If the registered schema is the wrong one, fix the registry entry.
 
+For a batch, `upstream` says what is wrong with one operation: the item type, `a list of …`, or `optional`, because WooCommerce answers only the operations that were sent.
+
 ### `ack-stale`
 
 WC now publishes a usable schema for a route marked `noUpstreamSchema` or `wrongUpstreamSchema`. Remove the acknowledgement and resolve the drift that remains.

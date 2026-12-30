@@ -17,7 +17,9 @@ const KIND_TITLES = {
   'not-recorded': 'Not recorded',
   'schema-never-seen': 'Schemas no live response used',
   'field-never-seen': 'Declared fields no live response contained',
+  'value-not-compared': 'Free-form values that nothing compared',
   'endpoint-never-called': 'SDK endpoints no live test called',
+  'endpoint-only-empty': 'SDK endpoints that only answered with empty lists',
   'endpoint-list-mismatch':
     'Services that promise a list for one item, or the other way round',
   'endpoint-unknown': 'SDK endpoints that could not be checked',
@@ -43,7 +45,7 @@ function recordings() {
 
 /** Prints the report and returns the number of errors. */
 export function runResponses(registry) {
-  const { findings, wcVersion, open } = computeLiveCoverage({
+  const { findings, wcVersion } = computeLiveCoverage({
     specs: liveSpecs(),
     recordings: recordings(),
     endpoints: readServiceEndpoints(),
@@ -58,10 +60,6 @@ export function runResponses(registry) {
     for (const { subject, message } of rows) {
       console.log(`  - ${subject}: ${message}`);
     }
-  }
-  if (open.length > 0) {
-    console.log(`\nFree-form values that had fields, not compared:`);
-    for (const path of open) console.log(`  - ${path}`);
   }
 
   const errors = findings.filter((f) => f.severity === 'error').length;

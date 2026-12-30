@@ -13,7 +13,8 @@ const parse = (name: string, text: string) =>
 const Thing = z.looseObject({ id: z.number() });
 const ThingDeleted = z.looseObject({ deleted: z.boolean() });
 const Other = z.looseObject({ id: z.number() });
-const Batch = z.looseObject({});
+const items = z.array(z.looseObject({})).optional();
+const Batch = z.looseObject({ create: items, update: items, delete: items });
 const Name = z.string();
 
 const schemas: Record<string, z.ZodType> = {
@@ -56,13 +57,21 @@ const registry = [
   entry('/wc/v3/parts/batch', Batch),
 ];
 
+/** A batch call that promises this response for these operations. */
+const batch = (response: string, request: string, at = 'things') =>
+  `post<{ ${response} }, { ${request} }>('/wp-json/wc/v3/${at}/batch')`;
+
 /** The fields reported for a service that makes this call. */
 const check = (call: string) =>
   computeServiceTypes({
     endpoints: readEndpoints(
       parse(
         'thing.service.ts',
-        `class ThingService { run(id: number) { return this.http.${call}; } }`
+        `class ThingService {
+          run(id: number, operations: { create?: Thing[]; delete?: number[] }) {
+            return this.http.${call};
+          }
+        }`
       )
     ),
     registry,
@@ -87,11 +96,18 @@ describe('computeServiceTypes', () => {
     ['strings', "get<string[]>('/wp-json/wc/v3/things/names')"],
     [
       'a batch',
-      "post<{ create: Thing[]; delete: ThingDeleted[] }>('/wp-json/wc/v3/things/batch')",
+      batch(
+        'create?: Thing[]; delete?: ThingDeleted[]',
+        'create?: Thing[]; delete?: number[]'
+      ),
+    ],
+    [
+      'a batch with the type of its parameter as the request',
+      "post<{ create?: Thing[]; delete?: ThingDeleted[] }, typeof operations>('/wp-json/wc/v3/things/batch', operations)",
     ],
     [
       'one of the answers to a deletion, in a batch',
-      "post<{ delete: ThingDeleted[] }>('/wp-json/wc/v3/parts/batch')",
+      batch('delete?: ThingDeleted[]', 'delete?: number[]', 'parts'),
     ],
     ['an endpoint outside WooCommerce', "get<Other>('/wp-json/typewoo/v1/x')"],
   ])('accepts the registered type: %s', (_, call) => {
@@ -126,13 +142,43 @@ describe('computeServiceTypes', () => {
     ],
     [
       'the items of a batch',
-      "post<{ create: Other[]; delete: ThingDeleted[] }>('/wp-json/wc/v3/things/batch')",
+      batch(
+        'create?: Other[]; delete?: ThingDeleted[]',
+        'create?: Thing[]; delete?: number[]'
+      ),
       ['ThingService.run() create', 'Other[]', 'ThingSchema'],
     ],
     [
       'the deleted items of a batch',
-      "post<{ create: Thing[]; delete: Thing[] }>('/wp-json/wc/v3/things/batch')",
+      batch(
+        'create?: Thing[]; delete?: Thing[]',
+        'create?: Thing[]; delete?: number[]'
+      ),
       ['ThingService.run() delete', 'Thing[]', 'ThingDeletedSchema'],
+    ],
+    [
+      'one item for the items of a batch',
+      batch('create?: Thing', 'create?: Thing[]'),
+      ['ThingService.run() create', 'Thing', 'a list of ThingSchema'],
+    ],
+    [
+      'an operation of a batch that may not be in the answer',
+      batch('create: Thing[]', 'create?: Thing[]'),
+      ['ThingService.run() create', 'Thing[]', 'optional'],
+    ],
+    [
+      'an operation of a batch without a type',
+      batch('create?: Thing[]', 'create?: Thing[]; delete?: number[]'),
+      ['ThingService.run() delete', '(none)', 'ThingDeletedSchema'],
+    ],
+    [
+      'a batch without the type of its request',
+      "post<{ create?: Thing[] }>('/wp-json/wc/v3/things/batch')",
+      [
+        'ThingService.run()',
+        '(none)',
+        'the operations it sends, as the second type',
+      ],
     ],
   ])('reports %s', (_, call, expected) => {
     expect(check(call)).toEqual([expected]);

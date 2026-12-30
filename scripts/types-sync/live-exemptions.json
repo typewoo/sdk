@@ -49,6 +49,86 @@
       "field": "items[].prices.price_range.max_amount",
       "reason": "Only a product with several prices has a range. A cart or order line is one simple product or one variation.",
       "addedAt": "2026-12-30"
+    },
+    {
+      "schema": "AnalyticsVariationSchema",
+      "field": "extended_info.deleted",
+      "reason": "Only sent when the variation and its product are both deleted after they were sold.",
+      "addedAt": "2026-12-30"
+    }
+  ],
+  "open": [
+    {
+      "schema": "AdminBatchResponseSchema",
+      "field": "create[]",
+      "reason": "The items are checked against the schema of the resource they are; the shared batch schema cannot name it.",
+      "addedAt": "2026-12-30"
+    },
+    {
+      "schema": "AdminBatchResponseSchema",
+      "field": "update[]",
+      "reason": "The items are checked against the schema of the resource they are; the shared batch schema cannot name it.",
+      "addedAt": "2026-12-30"
+    },
+    {
+      "schema": "AdminBatchResponseSchema",
+      "field": "delete[]",
+      "reason": "The items are checked against the schema of the resource they are; the shared batch schema cannot name it.",
+      "addedAt": "2026-12-30"
+    },
+    {
+      "schema": "AdminCouponBatchResponseSchema",
+      "field": "create[]",
+      "reason": "The items are checked against the schema of the resource they are; the shared batch schema cannot name it.",
+      "addedAt": "2026-12-30"
+    },
+    {
+      "schema": "AdminCouponBatchResponseSchema",
+      "field": "update[]",
+      "reason": "The items are checked against the schema of the resource they are; the shared batch schema cannot name it.",
+      "addedAt": "2026-12-30"
+    },
+    {
+      "schema": "AdminCouponBatchResponseSchema",
+      "field": "delete[]",
+      "reason": "The items are checked against the schema of the resource they are; the shared batch schema cannot name it.",
+      "addedAt": "2026-12-30"
+    },
+    {
+      "schema": "BatchResponseSchema",
+      "field": "responses[].body",
+      "reason": "Each body is checked against the schema of the route it answers.",
+      "addedAt": "2026-12-30"
+    },
+    {
+      "schema": "AdminProductDuplicateResponseSchema",
+      "field": "attributes",
+      "reason": "The new product as WooCommerce has it in memory, before it is formatted for the API. Read it with `products.get()` to get typed fields.",
+      "addedAt": "2026-12-30"
+    },
+    {
+      "schema": "AdminProductDuplicateResponseSchema",
+      "field": "downloads",
+      "reason": "The new product as WooCommerce has it in memory, before it is formatted for the API. Read it with `products.get()` to get typed fields.",
+      "addedAt": "2026-12-30"
+    },
+    {
+      "schema": "AdminProductDuplicateResponseSchema",
+      "field": "meta_data[]",
+      "reason": "The new product as WooCommerce has it in memory, before it is formatted for the API. Read it with `products.get()` to get typed fields.",
+      "addedAt": "2026-12-30"
+    },
+    {
+      "schema": "AdminOrderSchema",
+      "field": "meta_data[].value",
+      "reason": "Any plugin can store any value in the metadata.",
+      "addedAt": "2026-12-30"
+    },
+    {
+      "schema": "AdminCustomerSchema",
+      "field": "meta_data[].value",
+      "reason": "Any plugin can store any value in the metadata.",
+      "addedAt": "2026-12-30"
     }
   ],
   "uncalled": []

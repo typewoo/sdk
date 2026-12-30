@@ -68,7 +68,7 @@ describe('readEndpoints', () => {
     ],
     [
       'a query in a variable',
-      'const url = `/${this.endpoint}/${id}${query}`; return this.http.get<T>(url);',
+      "const query = id ? `?id=${id}` : ''; const url = `/${this.endpoint}/${id}${query}`; return this.http.get<T>(url);",
       'GET',
       '/wc/v3/things/{}',
     ],
@@ -103,10 +103,22 @@ describe('readEndpoints', () => {
 
   it.each([
     ['an unknown start', 'return this.http.get<T>(`/${base()}/batch`);'],
+    [
+      'something other than a query after a segment',
+      'return this.http.get<T>(`/${this.endpoint}/${id}${base()}`);',
+    ],
+    [
+      'a suffix that is not always a query',
+      "return this.http.get<T>(`/${this.endpoint}/${id}${base() ? '?a' : '/b'}`);",
+    ],
+    [
+      'a variable that can change',
+      "let url = '/wp-json/wc/v3/things'; url += base(); return this.http.get<T>(url);",
+    ],
     ['nothing before a value', 'return this.http.get<T>(`${base()}/batch`);'],
   ])('says so when a URL has %s', (_, body) => {
     expect(read(body)).toEqual([
-      ['run', 'GET', null, expect.stringContaining('base()')],
+      ['run', 'GET', null, expect.stringMatching(/base\(\)|`url`/)],
     ]);
   });
 

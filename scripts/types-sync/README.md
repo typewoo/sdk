@@ -27,7 +27,9 @@ For every `(zodSchema, route, kind)` tuple registered in `schema-map.ts`:
    [below](#acknowledging-intentional-differences).
 8. Runs the service-type check: every `this.http.get<T>(url)` of a service must
    name the response type registered for that endpoint. The rest emit
-   `service-type-mismatch` records (severity `error`).
+   `service-type-mismatch` records (severity `error`). A batch must type every
+   operation it sends as an optional list, because WooCommerce answers only the
+   ones that were sent. A URL that cannot be read is reported too.
 9. Writes `out/drift.json` and `out/drift.md`. Exits non-zero on any `error`
    severity row.
 
@@ -79,17 +81,24 @@ cd packages/core && npx vitest run src/lib/tests/integration src/lib/tests/flow 
 pnpm types:sync:responses
 ```
 
-It reports declared fields that no response contained, endpoints no test
-called, and services that promise a list where one item is sent (or the other
-way round). Fix them in this order:
+It reports
+
+- declared fields that no response contained,
+- free-form values (`z.unknown()`) that had fields nothing compared,
+- endpoints no test called, or that only answered with an empty list,
+- services that promise a list where one item is sent, or the other way round.
+
+All suites must run on one WooCommerce version. Fix the findings in this order:
 
 1. The field is a typo, or WooCommerce never sends it: remove it.
 2. WooCommerce sends it only from or up to a version: declare
    [`since` or `removedIn`](#declaring-woocommerce-versions).
 3. The test data lacks it: extend
    `infra/wordpress/scripts/seed-response-fixtures.php`, or add a test.
-4. A test store cannot produce it: add it to `live-exemptions.json` with a
-   reason. An exemption that is no longer needed is reported as a warning.
+4. A test store cannot produce it: add it to `unseen` or `uncalled` in
+   `live-exemptions.json`, with a reason. Free-form values go to `open`, and
+   fields we choose not to declare to `undeclared`. An exemption that is no
+   longer needed is reported as a warning.
 
 CI runs this against the latest supported version. The `live-oldest` workflow
 runs it every week against the oldest, and files an issue when it fails.
@@ -144,6 +153,7 @@ in the report:
 | `knownSchemaBugs: [{ field, reason, driftKinds? }]` | WC's published type is wrong and the SDK follows the live API. `driftKinds` widens it beyond type mismatches.  |
 | `noUpstreamSchema: reason`                          | WC publishes no schema for the endpoint, or an empty one (e.g. `/cart/extensions`). Stale once it does.        |
 | `wrongUpstreamSchema: reason`                       | WC publishes a schema for something else than the response (e.g. `/products/{id}/duplicate`).                  |
+| `noBody: ['<METHOD> <route>']`                      | The endpoint answers without a body; its service returns `unknown`.                                            |
 | `deprecated: { fields }`                            | A field is kept for older WC versions in the support window.                                                   |
 
 Some differences are never reported, because WooCommerce's schema carries

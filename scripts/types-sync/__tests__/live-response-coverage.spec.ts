@@ -57,6 +57,7 @@ function findings(overrides: Record<string, unknown> = {}): Finding[] {
     exemptions: {
       undeclared: [],
       unseen: [],
+      open: [],
       uncalled: [],
       ...(exemptions as object),
     },
@@ -130,6 +131,56 @@ describe('computeLiveCoverage', () => {
       expect(run({ registry, fields: seen(['parts', path]) })).toEqual([]);
     }
     expect(run({ registry, fields: seen(['parts']) })).toHaveLength(1);
+  });
+
+  const free = (exempted: string[]) => ({
+    fields: {
+      ThingSchema: {
+        seen: ['id', 'parent', 'parent.name'],
+        open: ['extra', 'parts.*.extra'],
+        exempted: [],
+      },
+    },
+    exemptions: {
+      open: exempted.map((field) => ({
+        schema: 'ThingSchema',
+        field,
+        ...exemption,
+      })),
+    },
+  });
+
+  it('reports a free-form value that had fields', () => {
+    expect(run(free(['extra']))).toEqual([
+      ['error', 'value-not-compared', 'ThingSchema parts[].extra'],
+    ]);
+  });
+
+  it('accepts free-form values that are exempted, and reports the rest', () => {
+    expect(run(free(['extra', 'parts[].extra']))).toEqual([]);
+    expect(run(free(['extra', 'parts[].extra', 'id']))).toEqual([
+      ['warn', 'exemption-stale', 'open: ThingSchema id'],
+    ]);
+  });
+
+  it('reports an endpoint that only answered with empty lists', () => {
+    const call = { method: 'GET', route: '/wc/v3/things', list: true };
+    const empty = { ...call, empty: true };
+    expect(run({ calls: [empty] })).toEqual([
+      ['error', 'endpoint-only-empty', 'GET /wc/v3/things (ThingService.run)'],
+    ]);
+    expect(run({ calls: [empty, { ...call, empty: false }] })).toEqual([]);
+  });
+
+  it('accepts that deleting everything answers with an empty list', () => {
+    expect(
+      run({
+        endpoints: [endpoint('DELETE', '/wc/v3/things')],
+        calls: [
+          { method: 'DELETE', route: '/wc/v3/things', list: true, empty: true },
+        ],
+      })
+    ).toEqual([]);
   });
 
   it('reports an endpoint no test called', () => {
@@ -239,6 +290,25 @@ describe('computeLiveCoverage', () => {
     expect(
       run({ specs: ['integration/thing.spec.ts', 'flow/checkout.spec.ts'] })
     ).toEqual([['error', 'not-recorded', 'flow/checkout.spec.ts']]);
+  });
+
+  it('asks for one run when the recordings are of different versions', () => {
+    const recording = (spec: string, wcVersion: string | null) => ({
+      spec,
+      wcVersion,
+      calls: [],
+      fields: {},
+    });
+    expect(
+      run({
+        specs: ['a', 'b', 'c'],
+        recordings: [
+          recording('a', '10.7.0'),
+          recording('b', null),
+          recording('c', '11.4.2'),
+        ],
+      })
+    ).toEqual([['error', 'not-recorded', 'one WooCommerce version']]);
   });
 
   it('ignores the recording of a spec that no longer exists', () => {

@@ -24,10 +24,8 @@ export class OrderService extends BaseService {
     billingEmail?: string,
     options?: RequestOptions
   ): Promise<ApiResult<OrderResponse>> {
-    let url = `/${this.endpoint}/${orderId}?key=${key}`;
-    if (billingEmail) {
-      url += `&billing_email=${billingEmail}`;
-    }
+    const email = billingEmail ? `&billing_email=${billingEmail}` : '';
+    const url = `/${this.endpoint}/${orderId}?key=${key}${email}`;
 
     const { data, error } = await this.http.get<OrderResponse>(url, options);
     return { data, error };

@@ -102,7 +102,7 @@ export function computeServiceTypes({ endpoints, registry, aliases, schemas }) {
   return endpoints.flatMap((endpoint) => {
     const { service, member, method, path, error, call } = endpoint;
     const type = call.typeArguments?.[0];
-    const report = (at, message, { operation, found = type } = {}) => ({
+    const report = (at, message, { operation, found } = { found: type }) => ({
       surface: at?.surface ?? 'services',
       route: at?.route ?? path ?? service,
       kind: 'response',
@@ -132,20 +132,59 @@ export function computeServiceTypes({ endpoints, registry, aliases, schemas }) {
 
       if (route.endsWith('/batch') && ts.isTypeLiteralNode(type)) {
         const items = batchItemEntries(responses, route);
-        return type.members.flatMap((operationNode) => {
-          const operation = operationNode.name?.getText();
-          const found = operationNode.type;
+        const promised = membersByName(type);
+        const sent = membersByName(requestType(call));
+        if (sent.size === 0) {
+          const message = 'the operations it sends, as the second type';
+          return [report(entry, message, { found: call.typeArguments[1] })];
+        }
+        const operations = new Set([...sent.keys(), ...promised.keys()]);
+        return [...operations].flatMap((operation) => {
+          const found = promised.get(operation)?.type;
           const item = items[operation];
+          const problem = (message) => [
+            report(entry, message, { operation, found }),
+          ];
+          if (!item) return problem('create, update or delete');
           const answers =
             operation === 'delete' ? answersToDeletion(item) : [item];
-          if (found && answers.some((a) => a && isTypeOf(found, a))) return [];
-          const message = item?.name ?? 'create, update or delete';
-          return [report(entry, message, { operation, found })];
+          if (!found || !answers.some((a) => isTypeOf(found, a))) {
+            return problem(item.name);
+          }
+          if (!ts.isArrayTypeNode(found)) {
+            return problem(`a list of ${item.name}`);
+          }
+          // WooCommerce answers only the operations that were sent.
+          const envelope = entry.zod._zod.def.shape?.[operation];
+          return envelope?._zod.def.type === 'optional' &&
+            !promised.get(operation).questionToken
+            ? problem('optional')
+            : [];
         });
       }
       return isTypeOf(type, entry) ? [] : [report(entry, entry.name)];
     });
   });
+}
+
+/** The request type of a call; `typeof x` is the type of the parameter. */
+function requestType(call) {
+  const type = call.typeArguments?.[1];
+  if (!type || !ts.isTypeQueryNode(type)) return type;
+  let at = call.parent;
+  while (at && !ts.isMethodDeclaration(at)) at = at.parent;
+  return at?.parameters.find(
+    (p) => p.name.getText() === type.exprName.getText()
+  )?.type;
+}
+
+/** The members of `{ … }` by name; none for any other type. */
+function membersByName(type) {
+  return new Map(
+    type && ts.isTypeLiteralNode(type)
+      ? type.members.map((member) => [member.name?.getText(), member])
+      : []
+  );
 }
 
 /**

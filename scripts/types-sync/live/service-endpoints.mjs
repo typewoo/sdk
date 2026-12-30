@@ -122,8 +122,9 @@ function readUrl(node, service, call) {
         readPart(expression, service, call);
       if (text) url += text;
       else if (url.endsWith('/')) url += PARAM;
-      // `/orders/${id}${query}`: what follows a complete segment is the query.
-      else break;
+      // `/orders/${id}${query}`: only a query may follow a complete segment.
+      else if (isQuery(expression, call)) break;
+      else throw unreadable(expression);
       url += literal.text;
     }
     return url.split('?')[0];
@@ -140,6 +141,16 @@ function readPart(node, service, call) {
     : undefined;
 }
 
+/** Whether a value is a query, with its `?`, or nothing. */
+function isQuery(node, call) {
+  const value = resolveConstant(node, call);
+  if (ts.isConditionalExpression(value)) {
+    return isQuery(value.whenTrue, call) && isQuery(value.whenFalse, call);
+  }
+  if (ts.isStringLiteralLike(value)) return /^(\?|$)/.test(value.text);
+  return ts.isTemplateExpression(value) && value.head.text.startsWith('?');
+}
+
 /** What a `const` was set to, or the node itself. */
 function resolveConstant(node, call) {
   return (ts.isIdentifier(node) && findConstant(node.text, call)) || node;
@@ -152,7 +163,8 @@ function findConstant(name, call) {
     if (
       ts.isVariableDeclaration(node) &&
       node.name.getText() === name &&
-      node.initializer
+      node.initializer &&
+      node.parent.flags & ts.NodeFlags.Const // a `let` may change later
     ) {
       found = node.initializer;
     }

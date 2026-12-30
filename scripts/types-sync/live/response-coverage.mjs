@@ -4,7 +4,8 @@
  *
  * - declared fields that no response contained: a typo, a field WooCommerce
  *   no longer sends, or test data that is missing
- * - SDK endpoints that no test called
+ * - free-form values that had fields, which nothing compared
+ * - SDK endpoints that no test called, or that only answered with empty lists
  * - services that promise a list for one item, or the other way round
  * - exemptions that are no longer needed
  */
@@ -43,7 +44,18 @@ export function computeLiveCoverage({
       report('error', 'not-recorded', spec, 'run all live suites first');
     }
   }
-  const wcVersion = current.find((r) => r.wcVersion)?.wcVersion;
+  const versions = [
+    ...new Set(current.map((r) => r.wcVersion).filter(Boolean)),
+  ];
+  const [wcVersion] = versions;
+  if (findings.length === 0 && versions.length > 1) {
+    report(
+      'error',
+      'not-recorded',
+      'one WooCommerce version',
+      `the suites ran on ${versions.join(' and ')}; run them all on one`
+    );
+  }
   if (findings.length === 0 && !wcVersion) {
     report(
       'error',
@@ -52,7 +64,7 @@ export function computeLiveCoverage({
       'no live test called /wc/v3/system_status'
     );
   }
-  if (findings.length > 0) return { findings, wcVersion: null, open: [] };
+  if (findings.length > 0) return { findings, wcVersion: null };
 
   const calls = current.flatMap((r) => r.calls);
   const responses = registry.filter((e) => e.kind === 'response');
@@ -76,7 +88,6 @@ export function computeLiveCoverage({
     shapes.set(zod._zod.def, shape);
   }
 
-  const open = [];
   for (const { zod, names } of shapes.values()) {
     const recorded = current.flatMap((r) =>
       Object.entries(r.fields)
@@ -94,11 +105,20 @@ export function computeLiveCoverage({
       continue;
     }
     const seen = new Set(recorded.flatMap((r) => r.seen.map(anyForm)));
-    open.push(
-      ...[...new Set(recorded.flatMap((r) => r.open))]
-        .sort()
-        .map((path) => `${label} ${path}`)
-    );
+    for (const path of new Set(recorded.flatMap((r) => r.open.map(anyForm)))) {
+      const exemption = exemptions.open.find(
+        (e) => names.has(e.schema) && e.field === path
+      );
+      if (exemption) usedExemptions.add(exemption);
+      else {
+        report(
+          'error',
+          'value-not-compared',
+          `${label} ${path}`,
+          'declared as free-form, but WooCommerce sent fields in it'
+        );
+      }
+    }
 
     const missing = [];
     for (const field of declaredFields(zod)) {
@@ -157,6 +177,13 @@ export function computeLiveCoverage({
             ? 'the service promises a list, WooCommerce sends one item'
             : 'the service promises one item, WooCommerce sends a list'
         );
+      } else if (method === 'GET' && answers.every((c) => c.empty)) {
+        report(
+          'error',
+          'endpoint-only-empty',
+          subject,
+          'every live response was an empty list'
+        );
       }
       continue;
     }
@@ -191,7 +218,7 @@ export function computeLiveCoverage({
     }
   }
 
-  return { findings, wcVersion, open };
+  return { findings, wcVersion };
 }
 
 /**

@@ -21,7 +21,7 @@ const undeclared = {
   path: 'extra',
   message: 'WooCommerce sends it, we do not declare it',
 };
-const NONE = parseLiveExemptions({ undeclared: [], unseen: [], uncalled: [] });
+const NONE = parseLiveExemptions({});
 
 describe('createRecording', () => {
   it('merges what repeated calls saw', () => {
@@ -30,7 +30,14 @@ describe('createRecording', () => {
     recording.add([result({ seen: ['fees'], open: ['extensions'] })], {});
     expect(recording.toJSON()).toEqual({
       wcVersion: null,
-      calls: [{ method: 'GET', route: '/wc/store/v1/cart', list: false }],
+      calls: [
+        {
+          method: 'GET',
+          route: '/wc/store/v1/cart',
+          list: false,
+          empty: false,
+        },
+      ],
       fields: {
         CartResponseSchema: {
           seen: ['fees', 'items'],
@@ -39,6 +46,17 @@ describe('createRecording', () => {
         },
       },
     });
+  });
+
+  it('writes down when a list was empty', () => {
+    const recording = createRecording(NONE);
+    const isEmpty = (body: unknown[]) => {
+      recording.add([result({ list: true })], body);
+      return recording.toJSON().calls[0].empty;
+    };
+    expect(isEmpty([])).toBe(true);
+    expect(isEmpty([{}])).toBe(false);
+    expect(isEmpty([])).toBe(false);
   });
 
   it('does not count a batch item as a call', () => {

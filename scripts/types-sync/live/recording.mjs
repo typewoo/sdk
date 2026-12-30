@@ -19,7 +19,12 @@ export function createRecording(exemptions) {
       for (const result of results) {
         const { method, route, schema, list } = result;
         if (method !== 'BATCH') {
-          calls.set(`${method} ${route} ${list}`, { method, route, list });
+          const key = `${method} ${route} ${list}`;
+          const empty =
+            Array.isArray(body) &&
+            body.length === 0 &&
+            calls.get(key)?.empty !== false;
+          calls.set(key, { method, route, list, empty });
         }
         if (route === '/wc/v3/system_status') {
           wcVersion = body?.environment?.version ?? wcVersion;

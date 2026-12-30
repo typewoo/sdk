@@ -3,6 +3,7 @@
  *
  * - `undeclared`: a field WooCommerce sends and we deliberately do not declare
  * - `unseen`: a declared field that no response of the test store contains
+ * - `open`: a value we deliberately declare as free-form, so not compared
  * - `uncalled`: an endpoint that no live test can call
  *
  * Each entry names one field or endpoint and says why, like
@@ -17,6 +18,7 @@ const FILE = fileURLToPath(new URL('../live-exemptions.json', import.meta.url));
 const REQUIRED_KEYS = {
   undeclared: ['schema', 'field', 'reason', 'addedAt'],
   unseen: ['schema', 'field', 'reason', 'addedAt'],
+  open: ['schema', 'field', 'reason', 'addedAt'],
   uncalled: ['method', 'route', 'reason', 'addedAt'],
 };
 
