@@ -174,6 +174,7 @@ export function declaredFields(zod) {
     const inside = [...parents, ...own];
     const { properties, items, values } = childrenOf(node, root);
     for (const [name, child] of properties) {
+      if (IGNORED_FIELDS.has(name)) continue;
       const fieldPath = join(path, name);
       const { since, removedIn } = child;
       fields.set(fieldPath, {

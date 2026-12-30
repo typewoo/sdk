@@ -1,0 +1,216 @@
+import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
+
+// @ts-expect-error -- .mjs module without types
+import { computeLiveCoverage } from '../live/response-coverage.mjs';
+
+const Thing = z.looseObject({
+  id: z.number(),
+  parent: z.looseObject({ name: z.string() }).optional(),
+  fresh: z.string().optional().meta({ since: '11.5' }),
+  gone: z.string().optional().meta({ removedIn: '11.0' }),
+});
+const entry = (route: string, name: string, zod: z.ZodType) => ({
+  name,
+  surface: 'admin',
+  route,
+  kind: 'response',
+  zod,
+});
+const endpoint = (method: string, path: string, extra = {}) => ({
+  service: 'ThingService',
+  member: 'run',
+  method,
+  path,
+  ...extra,
+});
+const exemption = { reason: 'needs a plugin', addedAt: '2026-12-30' };
+
+function run(overrides: Record<string, unknown> = {}) {
+  const { fields, calls, exemptions, ...rest } = overrides;
+  return computeLiveCoverage({
+    specs: ['integration/thing.spec.ts'],
+    recordings: [
+      {
+        spec: 'integration/thing.spec.ts',
+        wcVersion: '11.4.2',
+        calls: calls ?? [{ method: 'GET', route: '/wc/v3/things', list: true }],
+        fields: {
+          ThingSchema: {
+            seen: ['id', 'parent', 'parent.name'],
+            open: [],
+            exempted: [],
+          },
+          ...(fields as object),
+        },
+      },
+    ],
+    endpoints: [endpoint('GET', '/wc/v3/things')],
+    registry: [entry('/wc/v3/things', 'ThingSchema', Thing)],
+    exemptions: {
+      undeclared: [],
+      unseen: [],
+      uncalled: [],
+      ...(exemptions as object),
+    },
+    ...rest,
+  }).findings.map((f: { severity: string; kind: string; subject: string }) => [
+    f.severity,
+    f.kind,
+    f.subject,
+  ]);
+}
+const seen = (paths: string[]) => ({
+  ThingSchema: { seen: paths, open: [], exempted: [] },
+});
+
+describe('computeLiveCoverage', () => {
+  it('finds nothing when everything was seen and called', () => {
+    expect(run()).toEqual([]);
+  });
+
+  it('reports a declared field no response contained, once per parent', () => {
+    expect(run({ fields: seen(['id']) })).toEqual([
+      ['error', 'field-never-seen', 'ThingSchema parent'],
+    ]);
+  });
+
+  it('skips fields the running WooCommerce version does not have', () => {
+    expect(run({ fields: seen(['id', 'parent']) })).toEqual([
+      ['error', 'field-never-seen', 'ThingSchema parent.name'],
+    ]);
+  });
+
+  it('reports a schema no response used as one finding', () => {
+    expect(
+      run({
+        registry: [
+          entry('/wc/v3/things', 'ThingSchema', Thing),
+          entry(
+            '/wc/v3/others',
+            'OtherSchema',
+            z.looseObject({ id: z.number() })
+          ),
+        ],
+      })
+    ).toEqual([['error', 'schema-never-seen', 'OtherSchema']]);
+  });
+
+  it('counts a schema and its copy with another description as one', () => {
+    expect(
+      run({
+        registry: [
+          entry('/wc/v3/things', 'ThingSchema', Thing),
+          entry('/wc/v3/copies', 'CopySchema', Thing.describe('A copy.')),
+        ],
+        fields: {
+          ThingSchema: { seen: ['id'], open: [], exempted: [] },
+          CopySchema: {
+            seen: ['parent', 'parent.name'],
+            open: [],
+            exempted: [],
+          },
+        },
+      })
+    ).toEqual([]);
+  });
+
+  it('reports an endpoint no test called', () => {
+    expect(
+      run({
+        endpoints: [
+          endpoint('GET', '/wc/v3/things'),
+          endpoint('POST', '/wc/v3/things'),
+        ],
+      })
+    ).toEqual([
+      [
+        'error',
+        'endpoint-never-called',
+        'POST /wc/v3/things (ThingService.run)',
+      ],
+    ]);
+  });
+
+  it('reports an endpoint of a route that is not registered', () => {
+    expect(
+      run({
+        endpoints: [
+          endpoint('GET', '/wc/v3/things'),
+          endpoint('GET', '/wc/v3/unknown'),
+        ],
+      })
+    ).toEqual([
+      ['error', 'endpoint-unknown', 'GET /wc/v3/unknown (ThingService.run)'],
+    ]);
+  });
+
+  it('reports an endpoint that could not be read', () => {
+    expect(
+      run({
+        endpoints: [
+          endpoint('GET', '/wc/v3/things'),
+          { ...endpoint('GET', ''), path: null, error: 'cannot read `x`' },
+        ],
+      })
+    ).toEqual([['error', 'endpoint-unknown', 'ThingService.run']]);
+  });
+
+  it('leaves out endpoints that are not WooCommerce routes', () => {
+    expect(
+      run({
+        endpoints: [
+          endpoint('GET', '/wc/v3/things'),
+          endpoint('POST', '/typewoo/v1/auth/token'),
+        ],
+      })
+    ).toEqual([]);
+  });
+
+  it('accepts exemptions, and reports the ones not needed', () => {
+    expect(
+      run({
+        fields: seen(['id']),
+        endpoints: [
+          endpoint('GET', '/wc/v3/things'),
+          endpoint('POST', '/wc/v3/things'),
+        ],
+        exemptions: {
+          unseen: [
+            { schema: 'ThingSchema', field: 'parent', ...exemption },
+            { schema: 'ThingSchema', field: 'id', ...exemption },
+          ],
+          uncalled: [
+            { method: 'POST', route: '/wc/v3/things', ...exemption },
+            { method: 'GET', route: '/wc/v3/things', ...exemption },
+          ],
+          undeclared: [{ schema: 'ThingSchema', field: 'x', ...exemption }],
+        },
+      })
+    ).toEqual([
+      ['warn', 'exemption-stale', 'undeclared: ThingSchema x'],
+      ['warn', 'exemption-stale', 'unseen: ThingSchema id'],
+      ['warn', 'exemption-stale', 'uncalled: GET /wc/v3/things'],
+    ]);
+  });
+
+  it('only asks for the missing recordings when a spec has none', () => {
+    expect(
+      run({ specs: ['integration/thing.spec.ts', 'flow/checkout.spec.ts'] })
+    ).toEqual([['error', 'not-recorded', 'flow/checkout.spec.ts']]);
+  });
+
+  it('ignores the recording of a spec that no longer exists', () => {
+    const recordings = [
+      {
+        spec: 'integration/old.spec.ts',
+        wcVersion: '1.0',
+        calls: [],
+        fields: {},
+      },
+    ];
+    expect(run({ specs: [], recordings })).toEqual([
+      ['error', 'not-recorded', 'the WooCommerce version'],
+    ]);
+  });
+});

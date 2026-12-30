@@ -11,7 +11,7 @@
 const VERSION_RE = /^\d+\.\d+(\.\d+)?$/;
 
 /** Numeric compare; missing parts count as 0, so '11.2' equals '11.2.0'. */
-function compareVersions(a, b) {
+export function compareVersions(a, b) {
   const pa = a.split('.').map(Number);
   const pb = b.split('.').map(Number);
   for (let i = 0; i < 3; i++) {

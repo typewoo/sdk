@@ -484,6 +484,11 @@ async function main() {
     case 'check':
       await runCheck(args);
       break;
+    case 'responses': {
+      const { runResponses } = await import('./live/run-responses.mjs');
+      process.exit(runResponses(await loadRegistry()) > 0 ? 1 : 0);
+      break;
+    }
     case 'list-routes':
       await runListRoutes(args);
       break;
@@ -492,7 +497,7 @@ async function main() {
       break;
     default:
       console.error(
-        'Usage: cli.mjs <capture|capture-window|check|list-routes|window-versions> [flags]'
+        'Usage: cli.mjs <capture|capture-window|check|responses|list-routes|window-versions> [flags]'
       );
       process.exit(2);
   }
