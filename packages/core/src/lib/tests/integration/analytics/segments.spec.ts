@@ -1,15 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { createAdmin, ok } from '../../helpers/live-clients.js';
+import { PAST_YEAR } from '../../helpers/analytics-period.js';
 
 const { analytics } = createAdmin();
 
-const DAY = 24 * 60 * 60 * 1000;
-const isoDate = (time: number) => new Date(time).toISOString().slice(0, 19);
-const range = {
-  after: isoDate(Date.now() - 365 * DAY),
-  before: isoDate(Date.now() + DAY),
-  interval: 'year' as const,
-};
+const range = { ...PAST_YEAR, interval: 'year' as const };
 
 const stats: Record<string, () => Parameters<typeof ok<Stats>>[0]> = {
   revenue: () =>

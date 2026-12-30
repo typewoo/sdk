@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createGuest, ok } from '../../helpers/live-clients.js';
+import {
+  createGuest,
+  ok,
+  storeHasVersion,
+} from '../../helpers/live-clients.js';
 
 const { store } = createGuest();
 
@@ -26,7 +30,12 @@ describe('Store catalog — integration', () => {
     expect((await ok(store.attributes.single(id))).taxonomy).toBe('pa_size');
     const terms = await ok(store.attributesTerms.list(id));
     expect(terms.map((t) => t.slug)).toContain('small');
+  });
 
+  it('reads the color of a term', async ({ skip }) => {
+    skip(!(await storeHasVersion('11.1')), 'sent since 11.1');
+
+    const attributes = await ok(store.attributes.list());
     const color = attributes.find((a) => a.taxonomy === 'pa_typewoo-color');
     const [red] = await ok(
       store.attributesTerms.list(Number(color?.id), {

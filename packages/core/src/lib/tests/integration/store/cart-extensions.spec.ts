@@ -14,7 +14,12 @@ let productId: number;
 beforeAll(async () => {
   sdk = createTypewoo({ baseUrl: getWpUrl() });
 
-  const { data } = await sdk.store.products.list({ type: 'simple' });
+  // Oldest first: other suites create and delete products meanwhile.
+  const { data } = await sdk.store.products.list({
+    type: 'simple',
+    orderby: 'id',
+    order: 'asc',
+  });
   const product = data?.find(
     (p) => p.is_purchasable && !p.has_options && p.is_in_stock
   );

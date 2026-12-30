@@ -10,6 +10,7 @@ import {
   getAdminUser,
   getAdminAppPassword,
 } from '../../helpers/integration-config.js';
+import { PAST_YEAR } from '../../helpers/analytics-period.js';
 
 let sdk: TypewooClient;
 
@@ -27,8 +28,8 @@ beforeAll(() => {
 describe('Analytics Customers — integration', () => {
   it('returns customer stats with valid shape', async () => {
     const { data, error } = await sdk.analytics.customers.getStats({
-      registered_after: '2025-01-01T00:00:00',
-      registered_before: '2026-12-31T23:59:59',
+      registered_after: PAST_YEAR.after,
+      registered_before: PAST_YEAR.before,
     });
 
     expect(

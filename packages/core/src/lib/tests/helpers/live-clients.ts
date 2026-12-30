@@ -1,4 +1,5 @@
 import { expect } from 'vitest';
+import { compareVersions } from '../../../../../../scripts/types-sync/field-versions.mjs';
 import { createTypewoo } from '../../../index.js';
 import type { TypewooClient } from '../../../index.js';
 import {
@@ -20,6 +21,12 @@ export const createAdmin = (): TypewooClient =>
       useAuthInterceptor: true,
     },
   });
+
+/** Whether the test store runs this WooCommerce version, or a newer one. */
+export async function storeHasVersion(version: string): Promise<boolean> {
+  const { environment } = await ok(createAdmin().admin.systemStatus.get());
+  return compareVersions(environment.version, version) >= 0;
+}
 
 /**
  * The data of a call that must succeed. Its shape needs no check here:

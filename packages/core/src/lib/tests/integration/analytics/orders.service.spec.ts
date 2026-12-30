@@ -10,6 +10,7 @@ import {
   getAdminUser,
   getAdminAppPassword,
 } from '../../helpers/integration-config.js';
+import { PAST_YEAR } from '../../helpers/analytics-period.js';
 
 let sdk: TypewooClient;
 
@@ -27,8 +28,7 @@ beforeAll(() => {
 describe('Analytics Orders — integration', () => {
   it('returns order stats with valid shape', async () => {
     const { data, error } = await sdk.analytics.orders.getStats({
-      after: '2025-01-01T00:00:00',
-      before: '2026-12-31T23:59:59',
+      ...PAST_YEAR,
       interval: 'day',
     });
 
@@ -46,8 +46,7 @@ describe('Analytics Orders — integration', () => {
 
   it('returns a list of order rows with valid shape', async () => {
     const result = await sdk.analytics.orders.list({
-      after: '2025-01-01T00:00:00',
-      before: '2026-12-31T23:59:59',
+      ...PAST_YEAR,
       per_page: 5,
     });
 

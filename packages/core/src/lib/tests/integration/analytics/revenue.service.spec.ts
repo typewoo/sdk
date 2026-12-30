@@ -7,6 +7,7 @@ import {
   getAdminUser,
   getAdminAppPassword,
 } from '../../helpers/integration-config.js';
+import { PAST_YEAR } from '../../helpers/analytics-period.js';
 
 let sdk: TypewooClient;
 
@@ -24,8 +25,7 @@ beforeAll(() => {
 describe('Analytics Revenue — integration', () => {
   it('returns revenue stats with valid shape', async () => {
     const { data, error } = await sdk.analytics.revenue.getStats({
-      after: '2025-01-01T00:00:00',
-      before: '2026-12-31T23:59:59',
+      ...PAST_YEAR,
       interval: 'month',
     });
 

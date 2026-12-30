@@ -7,6 +7,7 @@ import {
   getAdminUser,
   getAdminAppPassword,
 } from '../../helpers/integration-config.js';
+import { PAST_YEAR } from '../../helpers/analytics-period.js';
 
 let sdk: TypewooClient;
 
@@ -24,8 +25,7 @@ beforeAll(() => {
 describe('Analytics Categories — integration', () => {
   it('returns category stats via products stats segmented by category', async () => {
     const { data, error } = await sdk.analytics.products.getStats({
-      after: '2025-01-01T00:00:00',
-      before: '2026-12-31T23:59:59',
+      ...PAST_YEAR,
       segmentby: 'category',
     });
 
