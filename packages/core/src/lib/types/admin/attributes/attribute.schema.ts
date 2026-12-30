@@ -3,7 +3,7 @@ import { z } from 'zod';
 /**
  * WooCommerce REST API Product Attribute Response
  */
-export const AdminProductAttributeSchema = z.looseObject({
+export const AdminProductAttributeEntitySchema = z.looseObject({
   id: z.number().describe('Unique identifier for the resource.'),
   name: z.string().optional().describe('Attribute name.'),
   slug: z
@@ -12,11 +12,7 @@ export const AdminProductAttributeSchema = z.looseObject({
     .describe(
       'An alphanumeric identifier for the resource unique to its type.'
     ),
-  type: z
-    .enum(['select'])
-    .default('select')
-    .optional()
-    .describe('Type of attribute.'),
+  type: z.string().default('select').optional().describe('Type of attribute.'),
   order_by: z
     .enum(['menu_order', 'name', 'name_num', 'id'])
     .default('menu_order')
@@ -35,4 +31,6 @@ export const AdminProductAttributeSchema = z.looseObject({
     .optional(),
 });
 
-export type AdminProductAttribute = z.infer<typeof AdminProductAttributeSchema>;
+export type AdminProductAttributeEntity = z.infer<
+  typeof AdminProductAttributeEntitySchema
+>;

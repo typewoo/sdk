@@ -12,11 +12,7 @@ export const AdminProductAttributeCreateRequestSchema = z.looseObject({
     .describe(
       'An alphanumeric identifier for the resource unique to its type.'
     ),
-  type: z
-    .enum(['select'])
-    .default('select')
-    .optional()
-    .describe('Type of attribute.'),
+  type: z.string().default('select').optional().describe('Type of attribute.'),
   order_by: z
     .enum(['menu_order', 'name', 'name_num', 'id'])
     .default('menu_order')

@@ -4,7 +4,7 @@ import * as qs from 'qs';
 import { ApiPaginationResult, ApiResult } from '../../types/api.js';
 import {
   AdminProductAttributeQueryParams,
-  AdminProductAttribute,
+  AdminProductAttributeEntity,
   AdminProductAttributeCreateRequest,
   AdminProductAttributeUpdateRequest,
 } from '../../types/index.js';
@@ -26,19 +26,19 @@ export class AdminProductAttributeService extends BaseService {
     params?: AdminProductAttributeQueryParams,
     options?: RequestOptions
   ): PaginatedRequest<
-    AdminProductAttribute[],
+    AdminProductAttributeEntity[],
     AdminProductAttributeQueryParams
   > {
     const request = async (
       pageParams?: AdminProductAttributeQueryParams
-    ): Promise<ApiPaginationResult<AdminProductAttribute[]>> => {
+    ): Promise<ApiPaginationResult<AdminProductAttributeEntity[]>> => {
       const query = pageParams
         ? qs.stringify(pageParams, { encodeValuesOnly: true })
         : '';
       const url = `/${this.endpoint}${query ? `?${query}` : ''}`;
 
       const { data, error, headers } = await this.http.get<
-        AdminProductAttribute[]
+        AdminProductAttributeEntity[]
       >(url, options);
       const pagination = extractPagination(headers);
 
@@ -55,13 +55,13 @@ export class AdminProductAttributeService extends BaseService {
     id: number,
     params?: { context?: 'view' | 'edit' },
     options?: RequestOptions
-  ): Promise<ApiResult<AdminProductAttribute>> {
+  ): Promise<ApiResult<AdminProductAttributeEntity>> {
     const query = params
       ? qs.stringify(params, { encodeValuesOnly: true })
       : '';
     const url = `/${this.endpoint}/${id}${query ? `?${query}` : ''}`;
 
-    const { data, error } = await this.http.get<AdminProductAttribute>(
+    const { data, error } = await this.http.get<AdminProductAttributeEntity>(
       url,
       options
     );
@@ -74,10 +74,10 @@ export class AdminProductAttributeService extends BaseService {
   async create(
     attribute: AdminProductAttributeCreateRequest,
     options?: RequestOptions
-  ): Promise<ApiResult<AdminProductAttribute>> {
+  ): Promise<ApiResult<AdminProductAttributeEntity>> {
     const url = `/${this.endpoint}`;
     const { data, error } = await this.http.post<
-      AdminProductAttribute,
+      AdminProductAttributeEntity,
       AdminProductAttributeCreateRequest
     >(url, attribute, options);
 
@@ -91,10 +91,10 @@ export class AdminProductAttributeService extends BaseService {
     id: number,
     attribute: AdminProductAttributeUpdateRequest,
     options?: RequestOptions
-  ): Promise<ApiResult<AdminProductAttribute>> {
+  ): Promise<ApiResult<AdminProductAttributeEntity>> {
     const url = `/${this.endpoint}/${id}`;
     const { data, error } = await this.http.put<
-      AdminProductAttribute,
+      AdminProductAttributeEntity,
       AdminProductAttributeUpdateRequest
     >(url, attribute, options);
 
@@ -108,10 +108,10 @@ export class AdminProductAttributeService extends BaseService {
     id: number,
     force = false,
     options?: RequestOptions
-  ): Promise<ApiResult<AdminProductAttribute>> {
+  ): Promise<ApiResult<AdminProductAttributeEntity>> {
     const query = qs.stringify({ force }, { encodeValuesOnly: true });
     const url = `/${this.endpoint}/${id}?${query}`;
-    const { data, error } = await this.http.delete<AdminProductAttribute>(
+    const { data, error } = await this.http.delete<AdminProductAttributeEntity>(
       url,
       options
     );
@@ -131,17 +131,17 @@ export class AdminProductAttributeService extends BaseService {
     options?: RequestOptions
   ): Promise<
     ApiResult<{
-      create: AdminProductAttribute[];
-      update: AdminProductAttribute[];
-      delete: AdminProductAttribute[];
+      create: AdminProductAttributeEntity[];
+      update: AdminProductAttributeEntity[];
+      delete: AdminProductAttributeEntity[];
     }>
   > {
     const url = `/${this.endpoint}/batch`;
     const { data, error } = await this.http.post<
       {
-        create: AdminProductAttribute[];
-        update: AdminProductAttribute[];
-        delete: AdminProductAttribute[];
+        create: AdminProductAttributeEntity[];
+        update: AdminProductAttributeEntity[];
+        delete: AdminProductAttributeEntity[];
       },
       typeof operations
     >(url, operations, options);

@@ -1,5 +1,5 @@
 import { schemaRegistry } from '../../schema-registry.js';
-import { AdminProductAttributeSchema } from './attribute.schema.js';
+import { AdminProductAttributeEntitySchema } from './attribute.schema.js';
 import { AdminProductAttributeCreateRequestSchema } from './attribute.create.schema.js';
 import { AdminProductAttributeUpdateRequestSchema } from './attribute.update.schema.js';
 import { AdminProductAttributeQueryParamsSchema } from './attribute.query.schema.js';
@@ -8,23 +8,27 @@ import { AdminProductAttributeTermCreateRequestSchema } from './attribute-term.c
 import { AdminProductAttributeTermUpdateRequestSchema } from './attribute-term.update.schema.js';
 import { AdminProductAttributeTermQueryParamsSchema } from './attribute-term.query.schema.js';
 
-schemaRegistry.add(AdminProductAttributeSchema, {
+schemaRegistry.add(AdminProductAttributeEntitySchema, {
   surface: 'admin',
   route: '/wc/v3/products/attributes',
   kind: 'response',
   alsoAt: ['/wc/v3/products/attributes/(?P<id>[\\d]+)'],
+  // Plugins add their own types.
+  openEnums: ['type'],
 });
 schemaRegistry.add(AdminProductAttributeCreateRequestSchema, {
   surface: 'admin',
   route: '/wc/v3/products/attributes',
   kind: 'request',
   method: 'POST',
+  openEnums: ['type'],
 });
 schemaRegistry.add(AdminProductAttributeUpdateRequestSchema, {
   surface: 'admin',
   route: '/wc/v3/products/attributes/(?P<id>[\\d]+)',
   kind: 'request',
   method: 'PUT',
+  openEnums: ['type'],
 });
 schemaRegistry.add(AdminProductAttributeQueryParamsSchema, {
   surface: 'admin',
