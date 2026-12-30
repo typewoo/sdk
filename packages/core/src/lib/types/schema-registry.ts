@@ -68,10 +68,10 @@ export type RouteMeta = {
    */
   wrongUpstreamSchema?: string;
   /**
-   * Methods of this route that answer without a body (204), on a `response`
-   * entry. The live tests fail if one does send something.
+   * Calls that answer without a body (204), on a `response` entry, each as
+   * `<method> <route>`. The live tests fail if one does send something.
    */
-  noBody?: HttpMethod[];
+  noBody?: `${HttpMethod} ${string}`[];
   /**
    * Other routes that use this schema unchanged, e.g. the single-item route
    * of a collection's response (`/products/(?P<id>[\d]+)`). Each is checked

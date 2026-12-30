@@ -225,7 +225,7 @@ export function compareResponse({ method, url, body, requestBody }, registry) {
     ...compared,
   });
 
-  if (entry.noBody?.includes(method)) {
+  if (entry.noBody?.includes(`${method} ${route}`)) {
     const isEmpty = body === '' || body === null || body === undefined;
     const issue = {
       rule: 'mismatch',

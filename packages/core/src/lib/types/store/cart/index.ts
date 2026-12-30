@@ -19,7 +19,7 @@ schemaRegistry.add(CartResponseSchema, {
   ],
   // Null for an attribute that exists on this product only.
   knownNullable: ['cross_sells[].attributes[].taxonomy'],
-  undocumented: ['fees[].key'],
+  undocumented: ['fees[].key', 'items[].item_data[].key'],
   knownSchemaBugs: [
     {
       field: 'fees[].id',

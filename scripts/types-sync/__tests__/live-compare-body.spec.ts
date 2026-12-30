@@ -153,7 +153,12 @@ describe('compareResponse', () => {
     entry('/wc/v3/settings', z.looseObject({ group: z.string() })),
     entry('/wc/v3/settings/(?P<group_id>[\\w-]+)', Item),
     entry('/wc/v3/settings/batch', Batch),
-    entry('/wc/store/v1/cart', Item, { noBody: ['DELETE'] }),
+    entry('/wc/store/v1/cart', Item, {
+      noBody: ['DELETE /wc/store/v1/cart'],
+    }),
+    entry('/wc/store/v1/cart/items', Item, {
+      noBody: ['DELETE /wc/store/v1/cart/items/(?P<key>[\\w-]+)'],
+    }),
     entry(
       '/wc/store/v1/batch',
       z.looseObject({
@@ -182,6 +187,12 @@ describe('compareResponse', () => {
   it('compares with the response schema of the route', () => {
     expect(run('GET', '/wc/v3/tags', [{ id: 1, x: 1 }])).toEqual([
       ['GET', '/wc/v3/tags', ['x']],
+    ]);
+  });
+
+  it('expects no body only on the route that `noBody` names', () => {
+    expect(run('DELETE', '/wc/store/v1/cart/items', [])).toEqual([
+      ['DELETE', '/wc/store/v1/cart/items', []],
     ]);
   });
 

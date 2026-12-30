@@ -26,7 +26,10 @@ export const ProductCollectionDataResponseSchema = z.looseObject({
     .array(
       z.looseObject({
         status: z.string().describe('Status'),
-        count: z.number().describe('Number of products.'),
+        // Straight from the database, so a string, though WC documents a number.
+        count: z
+          .union([z.number(), z.string()])
+          .describe('Number of products. WooCommerce sends it as a string.'),
       })
     )
     .nullable()

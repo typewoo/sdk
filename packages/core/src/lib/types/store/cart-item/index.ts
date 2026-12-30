@@ -8,6 +8,9 @@ schemaRegistry.add(CartItemResponseSchema, {
   route: '/wc/store/v1/cart/items',
   kind: 'response',
   alsoAt: ['/wc/store/v1/cart/items/(?P<key>[\\w-]{32})'],
+  // Clearing the cart answers with the (empty) list, removing an item does not.
+  noBody: ['DELETE /wc/store/v1/cart/items/(?P<key>[\\w-]{32})'],
+  undocumented: ['item_data[].key'],
 });
 schemaRegistry.add(CartItemAddRequestSchema, {
   surface: 'store',

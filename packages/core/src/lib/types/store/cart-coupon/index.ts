@@ -6,6 +6,8 @@ schemaRegistry.add(CartCouponResponseSchema, {
   route: '/wc/store/v1/cart/coupons',
   kind: 'response',
   alsoAt: ['/wc/store/v1/cart/coupons/(?P<code>[\\w-]+)'],
+  // Clearing coupons answers with the (empty) list, removing one does not.
+  noBody: ['DELETE /wc/store/v1/cart/coupons/(?P<code>[\\w-]+)'],
 });
 
 export * from './cart.coupon.schema.js';

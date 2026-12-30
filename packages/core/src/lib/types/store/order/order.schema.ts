@@ -2,6 +2,7 @@
 import { CartErrorResponseSchema } from '../cart/cart.error.schema.js';
 import { OrderBillingResponseSchema } from './order.billing.schema.js';
 import { OrderCouponResponseSchema } from './order.coupon.schema.js';
+import { OrderFeeResponseSchema } from './order.fee.schema.js';
 import { OrderItemResponseSchema } from './order.item.schema.js';
 import { OrderShippingResponseSchema } from './order.shipping.schema.js';
 import { OrderTotalResponseSchema } from './order.total.schema.js';
@@ -12,6 +13,10 @@ export const OrderResponseSchema = z.looseObject({
   coupons: z
     .array(OrderCouponResponseSchema)
     .describe('List of applied cart coupons.'),
+  fees: z
+    .array(OrderFeeResponseSchema)
+    .optional()
+    .describe('List of the fees of the order.'),
   shipping_address: OrderShippingResponseSchema.describe(
     'Current set shipping address for the customer.'
   ),

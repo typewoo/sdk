@@ -49,9 +49,26 @@ export const CartItemResponseSchema = z.looseObject({
   item_data: z
     .array(
       z.looseObject({
-        name: z.string(),
-        value: z.string(),
-        display: z.string(),
+        name: z
+          .string()
+          .optional()
+          .describe(
+            'Name of the metadata. Some extensions send it as `key` instead.'
+          ),
+        // Not in WC's schema, but its own code reads either one.
+        key: z
+          .string()
+          .optional()
+          .describe(
+            'Name of the metadata, from extensions that do not send `name`.'
+          ),
+        value: z.string().describe('Value of the metadata.'),
+        display: z
+          .string()
+          .optional()
+          .describe(
+            'How the metadata value should be displayed to the user, if different.'
+          ),
         raw_key: z.string().optional().meta({
           description:
             'Machine-readable name for the metadata, set by the extension that added it. Never translated, so clients can match on it.',

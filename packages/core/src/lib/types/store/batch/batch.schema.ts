@@ -9,7 +9,7 @@ export const BatchResponseItemSchema = z.looseObject({
   /**
    * Response headers
    */
-  headers: z.record(z.string(), z.string()),
+  headers: z.record(z.string(), z.union([z.string(), z.number()])),
 
   /**
    * Response body data
