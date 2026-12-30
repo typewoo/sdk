@@ -1,6 +1,6 @@
 # Full response coverage for types-sync
 
-Status: draft, waiting for approval
+Status: approved on 2026-12-30
 
 ## Why
 
@@ -75,8 +75,7 @@ Four pull requests, in this order. Each one is useful alone. #209, which fixes
 the two mistakes above, is already merged.
 
 **Type mistakes the checks find** are fixed one by one, each in its own commit
-with its own test. _Proposed, for the owner to decide:_ a field WooCommerce
-never sends is corrected right away as a fix and named in the changelog, as in
+with its own test. A field WooCommerce never sends is corrected right away as a fix and named in the changelog, as in
 #209, because code that reads it is already broken. A field that is merely
 missing from our test data is not removed. It becomes an exemption, unless
 WooCommerce's source shows that it is never sent.
@@ -93,13 +92,8 @@ WooCommerce's source shows that it is never sent.
   entry is reported as stale (warn).
 - New `wrongUpstreamSchema: '<reason>'` on a registry entry, for a published
   schema that describes something else than the response. The comparison still
-  runs, but its result is shown as info with the reason. If it finds nothing
+  runs, but is shown as a single info row with the reason. If it finds nothing
   wrong any more, the entry is reported as stale (warn).
-- A response entry covers every method of its route, unless an entry with its own
-  `method` exists for that method. Methods that answer without a body are marked
-  on the entry, per route: `DELETE /cart/items/{key}` and
-  `DELETE /cart/coupons/{code}` answer 204, while `DELETE /cart/items`, which
-  shares the same entry, answers with a list.
 - The 4 routes above get an entry with one of these two, so there is no
   allowlist for responses. The reason sits next to the schema, and PR 2 checks
   these routes against real responses.
@@ -111,7 +105,7 @@ WooCommerce's source shows that it is never sent.
 Done when `types:sync:check` reports 0 errors, removing any response entry makes
 it fail, and a failing types-sync test turns the CI job red. Whether a red job
 also prevents merging is a repository setting: `main` has no required checks
-today, so it does not.
+today, so it does not. The owner will add them after this pull request.
 
 ### PR 2: record and compare live responses
 
@@ -123,6 +117,12 @@ The URL is matched to a registered route. When several match, the most specific
 wins (`/products/attributes` before `/products/(?P<slug>[\S]+)`). As in the
 drift check, a list is compared item by item with the registered item schema. A
 method marked as having no body must have none.
+
+A response entry covers every method of its route, unless an entry with its own
+`method` exists for that method. Methods that answer without a body are marked on
+the entry, per route: `DELETE /cart/items/{key}` and
+`DELETE /cart/coupons/{code}` answer 204, while `DELETE /cart/items`, which
+shares the same entry, answers with a list.
 
 Batch responses need the item schema, because the registered batch schema says
 nothing about its items:
