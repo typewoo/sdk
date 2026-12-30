@@ -8,6 +8,15 @@ schemaRegistry.add(AdminPaymentGatewaySchema, {
   route: '/wc/v3/payment_gateways',
   kind: 'response',
   alsoAt: ['/wc/v3/payment_gateways/(?P<id>[\\w-]+)'],
+  // Added to the response by WooCommerce Admin.
+  undocumented: [
+    'needs_setup',
+    'post_install_scripts',
+    'settings_url',
+    'connection_url',
+    'setup_help_text',
+    'required_settings_keys',
+  ],
   knownSchemaBugs: [
     {
       field: 'settings',
