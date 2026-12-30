@@ -369,9 +369,10 @@ interface CartItemResponse {
   images: ImageResponse[];
   variation: CartItemVariationResponse[];
   item_data: {
-    name: string;
+    name?: string;
+    key?: string; // From extensions that do not send `name`
     value: string;
-    display: string;
+    display?: string;
     raw_key?: string; // WooCommerce 11.2+
   }[];
   prices: CartItemPriceResponse;

@@ -16,6 +16,12 @@ schemaRegistry.add(OrderResponseSchema, {
   undocumented: ['fees'],
   knownSchemaBugs: [
     {
+      field: 'items[].item_data[]',
+      reason:
+        'Sent by all versions. Before 11.2, WC published the fields of cart item data instead (`name`, `display`).',
+      driftKinds: ['version-undeclared'],
+    },
+    {
       field: 'items[].type',
       reason: 'WC reuses the cart item schema, but order items have no type.',
       driftKinds: ['missing-in-sdk'],
