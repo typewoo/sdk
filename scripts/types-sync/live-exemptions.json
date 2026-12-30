@@ -1,5 +1,12 @@
 {
-  "undeclared": [],
+  "undeclared": [
+    {
+      "schema": "CheckoutResponseSchema",
+      "field": "__experimentalCart",
+      "reason": "The whole cart, for WooCommerce's own checkout block. Marked experimental, so it may change or go without notice; `store.cart.get()` returns the same.",
+      "addedAt": "2026-12-30"
+    }
+  ],
   "unseen": [],
   "uncalled": []
 }

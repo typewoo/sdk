@@ -18,7 +18,7 @@ schemaRegistry.add(CheckoutResponseSchema, {
       field: 'create_account',
       reason:
         'A request parameter that WC publishes for /checkout only, and never returns.',
-      driftKinds: ['extra-in-sdk'],
+      driftKinds: ['missing-in-sdk'],
     },
   ],
 });

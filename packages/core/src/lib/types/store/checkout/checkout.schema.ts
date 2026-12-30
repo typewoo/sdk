@@ -69,12 +69,6 @@ export const CheckoutResponseSchema = z.looseObject({
     .record(z.string(), z.unknown())
     .optional()
     .describe('Additional fields to be persisted on the order.'),
-  create_account: z
-    .boolean()
-    .optional()
-    .describe(
-      'Whether to create a new user account as part of order processing.'
-    ),
   order_number: z
     .string()
     .optional()
