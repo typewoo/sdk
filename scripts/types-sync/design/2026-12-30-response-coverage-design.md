@@ -71,8 +71,9 @@ the reason is written down. A gap must never be silent.
 
 ## Design
 
-Four pull requests, in this order. Each one is useful alone. #209, which fixes
-the two mistakes above, is already merged.
+Four parts, in this order, in one pull request (the owner's choice; the first
+version of this design had one per part). #209, which fixes the two mistakes
+above, is already merged.
 
 **Type mistakes the checks find** are fixed one by one, each in its own commit
 with its own test. A field WooCommerce never sends is corrected right away as a fix and named in the changelog, as in
@@ -80,7 +81,7 @@ with its own test. A field WooCommerce never sends is corrected right away as a 
 missing from our test data is not removed. It becomes an exemption, unless
 WooCommerce's source shows that it is never sent.
 
-### PR 1: every route has a response entry
+### Part 1: every route has a response entry
 
 - New drift kind `response-missing-sdk` (error): a registered route has no
   `response` entry. It sits next to `computeParamCoverage` and runs against the
@@ -95,7 +96,7 @@ WooCommerce's source shows that it is never sent.
   runs, but is shown as a single info row with the reason. If it finds nothing
   wrong any more, the entry is reported as stale (warn).
 - The 4 routes above get an entry with one of these two, so there is no
-  allowlist for responses. The reason sits next to the schema, and PR 2 checks
+  allowlist for responses. The reason sits next to the schema, and part 2 checks
   these routes against real responses.
 - The "every exported schema is in schemaRegistry" tests and
   `TYPES_SYNC_REGISTRY` are removed. The other tests in `registry.spec.ts` stay.
@@ -107,11 +108,12 @@ it fail, and a failing types-sync test turns the CI job red. Whether a red job
 also prevents merging is a repository setting: `main` has no required checks
 today, so it does not. The owner will add them after this pull request.
 
-### PR 2: record and compare live responses
+### Part 2: record and compare live responses
 
-A test helper creates the SDK client for the integration and flow tests and
-records each successful response body as WooCommerce sent it, with its method
-and URL. All live specs use the helper.
+A vitest setup file for the integration and flow tests adds an interceptor to
+every axios client and checks each successful response body as WooCommerce sent
+it, with its method and URL. No spec has to opt in, so none can be missed. Only
+field names are written to disk, never values.
 
 The URL is matched to a registered route. When several match, the most specific
 wins (`/products/attributes` before `/products/(?P<slug>[\S]+)`). As in the
@@ -156,14 +158,14 @@ nothing about its items:
   them. A run of a single spec only applies rules 1 and 2.
 - Exemptions for rules 2 to 4 live in one JSON file, in the format of
   `route-allowlist.json` (reason and `addedAt` required, stale entries
-  reported). What PR 3 will cover is listed there as `not covered yet`.
+  reported). What part 3 will cover is listed there as `not covered yet`.
 - An endpoint is an HTTP method plus a route. The list comes from the service
   source, read with the TypeScript compiler API.
 
 Done when restoring either original bug (cart extensions type, fee `id`) makes
 CI fail without a test written for it.
 
-### PR 3: call the remaining endpoints
+### Part 3: call the remaining endpoints
 
 Live tests for the roughly 77 methods that have none, store first, then admin.
 It may be split by area. Test data is created by the test and removed after it,
@@ -171,11 +173,11 @@ or added to the seed scripts when it has to exist beforehand.
 
 Done when no `not covered yet` entry is left.
 
-### PR 4: services return the type of their route
+### Part 4: services return the type of their route
 
 A check that the response type in each `this.http.<verb><T>()` call is the type
 of the schema registered for that route: `T`, `T[]` for lists, or the batch
-envelope. It reuses the reader from PR 2. Without it, the schema can be right
+envelope. It reuses the reader from part 2. Without it, the schema can be right
 while the service promises something else.
 
 Done when changing a service's response type to another valid type fails CI.
@@ -186,7 +188,7 @@ Done when changing a service's response type to another valid type fails CI.
   newest. Otherwise a WooCommerce release that adds one field turns every open
   pull request red. New fields show up in the pull request that
   `wc-release-poll` opens for the release, which is where they belong.
-- Weekly, added at the end of PR 3: also the oldest supported version (10.7.0
+- Weekly, added at the end of part 3: also the oldest supported version (10.7.0
   now). It is not known whether the live tests pass there; making them pass is
   part of that step. A failure opens or updates a tracking issue, as schema
   drift does today.
@@ -200,4 +202,4 @@ Done when changing a service's response type to another valid type fails CI.
 ## Left to the builder
 
 File names, how recordings are passed between vitest workers and the final
-command, the report format, and how PR 3 is split.
+command, the report format, and how part 3 is split.
