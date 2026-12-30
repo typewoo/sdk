@@ -120,7 +120,11 @@ describe('Admin Product Review — integration', () => {
     expect(data?.review).toBe('Updated review content!');
   });
 
-  it('deletes the review successfully', async () => {
+  it('moves the review to the trash, then deletes it', async () => {
+    const trashed = await sdk.admin.productReviews.delete(createdReviewId);
+    expect(trashed.error).toBeUndefined();
+    expect(trashed.data?.status).toBe('trash');
+
     const { error } = await sdk.admin.productReviews.delete(
       createdReviewId,
       true

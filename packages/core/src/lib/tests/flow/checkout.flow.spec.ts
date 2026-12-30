@@ -91,8 +91,15 @@ describe('Flow: Customer Checkout', () => {
   });
 
   it('step 4 — add a purchasable product to cart and validate cart schema', async () => {
-    const { data: products } = await sdk.store.products.list({ per_page: 5 });
-    const purchasable = products?.find((p) => p.is_purchasable && !p.has_options);
+    // Oldest first: other suites create and delete products meanwhile.
+    const { data: products } = await sdk.store.products.list({
+      per_page: 5,
+      orderby: 'id',
+      order: 'asc',
+    });
+    const purchasable = products?.find(
+      (p) => p.is_purchasable && !p.has_options
+    );
     if (!purchasable) return; // No purchasable product in catalog — skip gracefully
 
     const { data, error } = await sdk.store.cart.add({

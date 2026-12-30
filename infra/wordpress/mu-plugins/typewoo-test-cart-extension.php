@@ -55,6 +55,11 @@ add_filter(
 				'value'   => 'typewoo',
 				'display' => 'Typewoo',
 			);
+			$item_data[] = array(
+				'raw_key' => 'gift',
+				'name'    => 'Gift',
+				'value'   => 'Yes',
+			);
 		}
 		return $item_data;
 	},

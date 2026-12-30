@@ -15,10 +15,13 @@ import { relative, resolve } from 'node:path';
 import axios, { type AxiosInstance, type AxiosResponse } from 'axios';
 import { afterAll, afterEach, expect } from 'vitest';
 
+/* eslint-disable @nx/enforce-module-boundaries -- the checks belong to the
+   types-sync tool, which is not a package that could be imported by name */
 import { compareResponse } from '../../../../../../scripts/types-sync/live/compare-body.mjs';
 import { loadLiveExemptions } from '../../../../../../scripts/types-sync/live/exemptions.mjs';
 import { createRecording } from '../../../../../../scripts/types-sync/live/recording.mjs';
 import { SCHEMA_MAP } from '../../../../../../scripts/types-sync/schema-map.js';
+/* eslint-enable @nx/enforce-module-boundaries */
 
 const TESTS_DIR = resolve(__dirname, '..');
 const OUT_DIR = resolve(__dirname, '../../../../test-output/live');

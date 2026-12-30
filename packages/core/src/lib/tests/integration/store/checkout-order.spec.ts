@@ -46,6 +46,12 @@ describe('Store checkout and orders — integration', () => {
   });
 
   it('lets a guest read and pay for a pending order', async () => {
+    const [product] = await ok(
+      admin.admin.products.list({ sku: 'typewoo-fixture-variable' })
+    );
+    const [variation] = await ok(
+      admin.admin.products.listVariations(product.id)
+    );
     const order = await ok(
       admin.admin.orders.create({
         status: 'pending',
@@ -57,6 +63,7 @@ describe('Store checkout and orders — integration', () => {
             quantity: 1,
             meta_data: [{ key: 'Engraving', value: 'Typewoo' }],
           },
+          { product_id: variation.id, quantity: 1 },
         ],
         coupon_lines: [{ code: 'typewoo-fixture' }],
         fee_lines: [{ name: 'Gift wrap', total: '5' }],

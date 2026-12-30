@@ -26,6 +26,18 @@ describe('Store catalog — integration', () => {
     expect((await ok(store.attributes.single(id))).taxonomy).toBe('pa_size');
     const terms = await ok(store.attributesTerms.list(id));
     expect(terms.map((t) => t.slug)).toContain('small');
+
+    const color = attributes.find((a) => a.taxonomy === 'pa_typewoo-color');
+    const [red] = await ok(
+      store.attributesTerms.list(Number(color?.id), {
+        __experimental_visual: true,
+        hide_empty: false,
+      })
+    );
+    expect(red.__experimentalVisual).toEqual({
+      type: 'color',
+      value: '#ff0000',
+    });
   });
 
   it('reads brands and a category', async () => {

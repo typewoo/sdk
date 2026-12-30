@@ -26,7 +26,7 @@ export const createAdmin = (): TypewooClient =>
  * `live-setup.ts` compares every response with our types.
  */
 export async function ok<T>(
-  call: Promise<{
+  call: PromiseLike<{
     data?: T | null;
     error?: { code?: string; message?: string } | null;
   }>

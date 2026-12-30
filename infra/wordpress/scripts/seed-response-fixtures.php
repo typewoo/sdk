@@ -71,6 +71,16 @@ foreach ( array( 'small', 'large' ) as $size ) {
 	$size_ids[] = $term ? $term->term_id : wp_insert_term( ucfirst( $size ), 'pa_size', array( 'slug' => $size ) )['term_id'];
 }
 
+// An attribute whose terms are colors. WooCommerce offers the type only with
+// its feature on, but reads it either way.
+$visual_type = static fn( array $types ): array => $types + array( 'wc-visual' => 'Visual' );
+add_filter( 'product_attributes_type_selector', $visual_type );
+wc_create_attribute( array( 'name' => 'Color', 'slug' => 'typewoo-color', 'type' => 'wc-visual' ) );
+remove_filter( 'product_attributes_type_selector', $visual_type );
+register_taxonomy( 'pa_typewoo-color', 'product' );
+$red_id = wp_insert_term( 'Red', 'pa_typewoo-color' )['term_id'];
+update_term_meta( $red_id, 'color', '#ff0000' );
+
 // --- A download -------------------------------------------------------------
 $uploads       = wp_upload_dir();
 $download_path = '/woocommerce_uploads/typewoo-fixture.txt';
@@ -81,8 +91,6 @@ $download->set_name( 'Fixture file' );
 $download->set_file( $uploads['baseurl'] . $download_path );
 
 // --- A simple product with every field --------------------------------------
-$cross_sell_id = wc_get_products( array( 'limit' => 1, 'return' => 'ids', 'orderby' => 'ID', 'order' => 'ASC' ) )[0];
-
 $material = new WC_Product_Attribute();
 $material->set_name( 'Material' );
 $material->set_options( array( 'Cotton', 'Wool' ) );
@@ -110,8 +118,6 @@ $simple->set_width( '10' );
 $simple->set_height( '10' );
 $simple->set_downloadable( true );
 $simple->set_downloads( array( $download ) );
-$simple->set_cross_sell_ids( array( $cross_sell_id ) );
-$simple->set_upsell_ids( array( $cross_sell_id ) );
 $simple->update_meta_data( 'typewoo_fixture', 'value' );
 $simple->save();
 wp_set_object_terms( $simple->get_id(), array( $brand_id ), 'product_brand' );
@@ -139,10 +145,12 @@ $variable = new WC_Product_Variable();
 $variable->set_name( 'Fixture variable product' );
 $variable->set_sku( 'typewoo-fixture-variable' );
 $variable->set_category_ids( array( $category_id ) );
+$variable->set_tag_ids( array( $tag_id ) );
 $variable->set_image_id( fixture_image( 'fixture-variable' ) );
 $variable->set_attributes( array( $size ) );
 $variable->set_default_attributes( array( 'pa_size' => 'small' ) );
 $variable->save();
+wp_set_object_terms( $variable->get_id(), array( $brand_id ), 'product_brand' );
 
 $variation_ids = array();
 foreach ( array( 'small' => '20', 'large' => '30' ) as $slug => $price ) {
@@ -159,6 +167,10 @@ foreach ( array( 'small' => '20', 'large' => '30' ) as $slug => $price ) {
 	$variation_ids[] = $variation->get_id();
 }
 WC_Product_Variable::sync( $variable->get_id() );
+
+$simple->set_cross_sell_ids( array( $variable->get_id() ) );
+$simple->set_upsell_ids( array( $variable->get_id() ) );
+$simple->save();
 
 // --- A coupon with meta -----------------------------------------------------
 $coupon = new WC_Coupon();
@@ -208,6 +220,10 @@ $order->set_payment_method( 'cod' );
 $order->set_payment_method_title( 'Cash on delivery' );
 $order->calculate_totals();
 $order->apply_coupon( 'typewoo-fixture' );
+foreach ( $order->get_items( array( 'shipping', 'fee', 'tax' ) ) as $item ) {
+	$item->add_meta_data( 'typewoo_fixture', 'value' );
+	$item->save();
+}
 $order->update_status( 'completed' );
 
 // Without this, analytics learn about the order only when cron runs.
@@ -218,8 +234,12 @@ foreach ( WC_Data_Store::load( 'customer-download' )->get_downloads( array( 'ord
 }
 
 // --- A partial refund of that order -----------------------------------------
+// Not of the first product: refunding it would remove its download log.
 $refund_lines = array();
 foreach ( $order->get_items( array( 'line_item', 'shipping', 'fee' ) ) as $item_id => $item ) {
+	if ( 'line_item' === $item->get_type() && $item->get_product_id() === $simple->get_id() ) {
+		continue;
+	}
 	$refund_lines[ $item_id ] = array(
 		'qty'          => 'line_item' === $item->get_type() ? 1 : 0,
 		'refund_total' => 1,
@@ -236,6 +256,10 @@ $refund = wc_create_refund(
 );
 if ( is_wp_error( $refund ) ) {
 	WP_CLI::error( 'Fixture refund failed: ' . $refund->get_error_message() );
+}
+foreach ( $refund->get_items( 'tax' ) as $item ) {
+	$item->add_meta_data( 'typewoo_fixture', 'value' );
+	$item->save();
 }
 
 call_user_func( $sync, $order->get_id() );
