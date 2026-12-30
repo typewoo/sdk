@@ -45,9 +45,10 @@ jobs:
           verbose: false
           use_oidc: true
 
+      # The live checks need the version our types are written for.
+      - name: Pin WooCommerce to the latest supported version
+        run: echo "WOO_COMMERCE_VERSION=$(jq -r .latest scripts/types-sync/support-window.json)" >> "$GITHUB_ENV"
       - name: Start WordPress Environment
-        env:
-          WOO_COMMERCE_VERSION: ''
         run: |
           set -euo pipefail
           npm run wp:env:up

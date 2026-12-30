@@ -105,6 +105,9 @@ jobs:
           cache: pnpm
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
+      # The live checks need the version our types are written for.
+      - name: Pin WooCommerce to the latest supported version
+        run: echo "WOO_COMMERCE_VERSION=$(jq -r .latest scripts/types-sync/support-window.json)" >> "$GITHUB_ENV"
       - name: Start WordPress Environment
         run: |
           set -euo pipefail
@@ -123,6 +126,10 @@ jobs:
       - name: Run Flow Tests
         run: |
           cd packages/core && npx vitest run src/lib/tests/flow
+      # Every response above was compared with our types. This finds what no
+      # test reached: declared fields never seen, endpoints never called.
+      - name: Check What the Live Tests Did Not Reach
+        run: pnpm types:sync:responses
       - name: Tear Down WordPress Environment
         if: always()
         run: npm run wp:env:clean || true

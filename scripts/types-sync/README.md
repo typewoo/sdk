@@ -25,7 +25,10 @@ For every `(zodSchema, route, kind)` tuple registered in `schema-map.ts`:
    schema. The rest emit `response-missing-sdk` records (severity `error`).
    There is no allowlist; see `noUpstreamSchema` and `wrongUpstreamSchema`
    [below](#acknowledging-intentional-differences).
-8. Writes `out/drift.json` and `out/drift.md`. Exits non-zero on any `error`
+8. Runs the service-type check: every `this.http.get<T>(url)` of a service must
+   name the response type registered for that endpoint. The rest emit
+   `service-type-mismatch` records (severity `error`).
+9. Writes `out/drift.json` and `out/drift.md`. Exits non-zero on any `error`
    severity row.
 
 The diff engine is surface-agnostic: admin (`wc/v3`), store (`wc/store/v1`),
@@ -58,6 +61,38 @@ the registry:
 ```bash
 pnpm types:sync:routes
 ```
+
+## Live responses
+
+The drift check trusts the schemas WooCommerce publishes. Some are empty or
+wrong, so the integration and flow suites also compare **every successful
+response** they get with our Zod schemas. A test fails when a response
+
+- does not match the type we declare, or
+- contains a field we do not declare.
+
+After both suites, `responses` looks at all of them together:
+
+```bash
+pnpm wp:env:up
+cd packages/core && npx vitest run src/lib/tests/integration src/lib/tests/flow && cd ../..
+pnpm types:sync:responses
+```
+
+It reports declared fields that no response contained, endpoints no test
+called, and services that promise a list where one item is sent (or the other
+way round). Fix them in this order:
+
+1. The field is a typo, or WooCommerce never sends it: remove it.
+2. WooCommerce sends it only from or up to a version: declare
+   [`since` or `removedIn`](#declaring-woocommerce-versions).
+3. The test data lacks it: extend
+   `infra/wordpress/scripts/seed-response-fixtures.php`, or add a test.
+4. A test store cannot produce it: add it to `live-exemptions.json` with a
+   reason. An exemption that is no longer needed is reported as a warning.
+
+CI runs this against the latest supported version. The `live-oldest` workflow
+runs it every week against the oldest, and files an issue when it fails.
 
 ## Adding a new resource
 
@@ -184,21 +219,24 @@ surface), pass `--no-coverage-check` to the `check` subcommand.
 
 ## Files
 
-| File                   | Role                                                              |
-| ---------------------- | ----------------------------------------------------------------- |
-| `cli.mjs`              | Entry point. Subcommands: `capture`, `check`, `list-routes`.      |
-| `capture-upstream.mjs` | Fetches per-surface discovery JSON from a running WP+WC instance. |
-| `introspect-zod.mjs`   | `z.toJSONSchema` → normalised shape.                              |
-| `normalise.mjs`        | Shared normaliser used by both sides + `sortKeysDeep`.            |
-| `diff.mjs`             | Pure diff engine + severity matrix.                               |
-| `diff-entry.mjs`       | Diffs one registry entry against one snapshot.                    |
-| `report.mjs`           | JSON + Markdown writers.                                          |
-| `schema-map.ts`        | The registry — only manual seam.                                  |
-| `route-allowlist.json` | Upstream routes and params intentionally not modelled by the SDK. |
-| `field-versions.mjs`   | Checks `since` / `removedIn` against the snapshots.               |
-| `route-coverage.mjs`   | Allowlist loader + route, parameter and response coverage.        |
-| `snapshots/wc-*.json`  | Committed upstream snapshots, one per WC version.                 |
-| `out/drift.{json,md}`  | Generated report (gitignored).                                    |
+| File                   | Role                                                                      |
+| ---------------------- | ------------------------------------------------------------------------- |
+| `cli.mjs`              | Entry point. Subcommands: `capture`, `check`, `responses`, `list-routes`. |
+| `capture-upstream.mjs` | Fetches per-surface discovery JSON from a running WP+WC instance.         |
+| `introspect-zod.mjs`   | `z.toJSONSchema` → normalised shape.                                      |
+| `normalise.mjs`        | Shared normaliser used by both sides + `sortKeysDeep`.                    |
+| `diff.mjs`             | Pure diff engine + severity matrix.                                       |
+| `diff-entry.mjs`       | Diffs one registry entry against one snapshot.                            |
+| `report.mjs`           | JSON + Markdown writers.                                                  |
+| `schema-map.ts`        | The registry — only manual seam.                                          |
+| `route-allowlist.json` | Upstream routes and params intentionally not modelled by the SDK.         |
+| `field-versions.mjs`   | Checks `since` / `removedIn` against the snapshots.                       |
+| `route-coverage.mjs`   | Allowlist loader + route, parameter and response coverage.                |
+| `service-types.mjs`    | Compares the type each service promises with the registry.                |
+| `live/`                | Comparison of live responses, and the `responses` report.                 |
+| `live-exemptions.json` | Fields and endpoints the live tests cannot reach, with reasons.           |
+| `snapshots/wc-*.json`  | Committed upstream snapshots, one per WC version.                         |
+| `out/drift.{json,md}`  | Generated report (gitignored).                                            |
 
 ## Why not codegen?
 

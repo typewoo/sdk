@@ -25,13 +25,15 @@ The types-sync system keeps SDK Zod schemas in sync with the upstream WooCommerc
 1. **`capture`** — Fetches the WC discovery document (via OPTIONS requests on a running WC instance) and writes a normalised field-level snapshot to `scripts/types-sync/snapshots/wc-<version>.json`.
 2. **`check`** — Loads the snapshot, introspects every registered Zod schema, runs the diff engine field-by-field, and writes `scripts/types-sync/out/drift.{json,md}`. Exits `1` if any `error`-severity drift exists.
 
+A third check does not rely on what WC publishes: the integration and flow suites compare every live response with our schemas, and `pnpm types:sync:responses` reports what they did not reach. See "Live responses" in `scripts/types-sync/README.md`.
+
 The current support window (which WC versions are tested) is in `scripts/types-sync/support-window.json`.
 
 ### Key Files Map
 
 | File                                                     | Purpose                                                                                                                                           |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scripts/types-sync/cli.mjs`                             | CLI entry point. Subcommands: `capture`, `check`, `list-routes`. Parse flags and orchestrate the pipeline.                                        |
+| `scripts/types-sync/cli.mjs`                             | CLI entry point. Subcommands: `capture`, `check`, `responses`, `list-routes`. Parse flags and orchestrate the pipeline.                           |
 | `scripts/types-sync/capture-upstream.mjs`                | Fetches OPTIONS for admin/store/analytics surfaces. Writes the normalised snapshot.                                                               |
 | `scripts/types-sync/normalise.mjs`                       | `coerceType()`, `describeNode()`, `normaliseJsonSchema()`. Converts both WC JSON Schema and Zod-derived JSON Schema into the same flat field map. |
 | `scripts/types-sync/diff.mjs`                            | `diffPair()`, `summarise()`. Compares SDK field map vs upstream field map and emits drift records. Contains the `SEVERITY` matrix.                |
@@ -41,6 +43,10 @@ The current support window (which WC versions are tested) is in `scripts/types-s
 | `scripts/types-sync/schema-map.ts`                       | Builds `SchemaMapEntry[]` from the Zod registry. Side-effect imports trigger all `schemaRegistry.add()` calls.                                    |
 | `scripts/types-sync/report.mjs`                          | Writes `out/drift.json` and `out/drift.md`. Assigns stable drift IDs.                                                                             |
 | `scripts/types-sync/route-coverage.mjs`                  | Finds unmapped upstream routes (unless allowlisted), and registered routes whose parameters or response are not compared.                         |
+| `scripts/types-sync/service-types.mjs`                   | Compares the type each service promises with the registered response.                                                                             |
+| `scripts/types-sync/live/`                               | Compares live responses with the schemas, and writes the `responses` report.                                                                      |
+| `scripts/types-sync/live-exemptions.json`                | Fields and endpoints the live tests cannot reach, each with a reason.                                                                             |
+| `infra/wordpress/scripts/seed-response-fixtures.php`     | Test data: one of everything WooCommerce can send.                                                                                                |
 | `scripts/types-sync/support-window.json`                 | `{ "versions": ["10.7.0"], "latest": "10.7.0" }`. Controls which WC versions are in the diff window.                                              |
 | `scripts/types-sync/snapshots/`                          | Captured WC snapshot files (e.g., `wc-local.json`, `wc-10.7.0.json`).                                                                             |
 | `scripts/types-sync/out/`                                | Generated drift output: `drift.json` (machine-readable) and `drift.md` (human-readable).                                                          |
@@ -123,6 +129,7 @@ Each `DriftRecord` has: `surface`, `route`, `kind` (response/request/query), `fi
 | `missing-in-sdk`               | error / error / error                         | Field exists in WC upstream but not in the SDK Zod schema.                         |
 | `param-missing-sdk`            | — / error / error                             | WC accepts a parameter on a registered route that has no query/request schema.     |
 | `response-missing-sdk`         | error / — / —                                 | A registered route has no response schema, so nothing compares its response.       |
+| `service-type-mismatch`        | error / — / —                                 | A service returns another type than the one registered for its endpoint.           |
 | `endpoint-missing-upstream`    | warn / warn / warn                            | WC publishes no schema here. `info` with `noUpstreamSchema`.                       |
 | `endpoint-wrong-upstream`      | info / info / info                            | `wrongUpstreamSchema`: WC publishes a schema for something else.                   |
 | `ack-stale`                    | warn / warn / warn                            | `noUpstreamSchema` or `wrongUpstreamSchema` no longer applies: remove it.          |
@@ -163,6 +170,10 @@ The route has a schema registered (usually the response), but none for its query
 ### `response-missing-sdk`
 
 The route is registered for its query or body only, so nothing compares its response. Register the response schema. If another route returns the same shape, add this route to the `alsoAt` of that entry. Verify with `pnpm types:sync:check`: `types:sync:local` skips the coverage checks.
+
+### `service-type-mismatch`
+
+`sdk` is the type in the service's `this.http.<verb><T>()` call, `upstream` is the schema registered for the route, or why the URL could not be read. Use the type inferred from the registered schema, in the call and in the method's return type. If the registered schema is the wrong one, fix the registry entry.
 
 ### `ack-stale`
 
