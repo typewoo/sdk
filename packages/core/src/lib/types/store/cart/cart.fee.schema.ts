@@ -40,7 +40,7 @@ export const CartFeeTotalsResponseSchema = z.looseObject({
 export type CartFeeTotalsResponse = z.infer<typeof CartFeeTotalsResponseSchema>;
 
 export const CartFeeResponseSchema = z.looseObject({
-  id: z.string().describe('Unique identifier for the fee within the cart.'),
+  key: z.string().describe('Unique identifier for the fee within the cart.'),
   name: z.string().describe('Fee name.'),
   totals: CartFeeTotalsResponseSchema.describe(
     'Fee total amounts provided using the smallest unit of the currency.'

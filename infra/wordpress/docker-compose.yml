@@ -36,6 +36,8 @@ services:
       - wp_data:/var/www/html
       # Mount shared plugin implementation (single source of truth)
       - ../../plugins/typewoo:/var/www/html/wp-content/plugins/typewoo:ro
+      # Test-only extension used by the integration tests
+      - ./mu-plugins:/var/www/html/wp-content/mu-plugins:ro
 
   wpcli:
     image: wordpress:cli
@@ -76,6 +78,8 @@ services:
       - ./php/wp-cli.ini:/usr/local/etc/php/conf.d/zz-wp-cli.ini:ro
       # Mount plugin implementation for wpcli
       - ../../plugins/typewoo:/var/www/html/wp-content/plugins/typewoo:ro
+      # Test-only extension used by the integration tests
+      - ./mu-plugins:/var/www/html/wp-content/mu-plugins:ro
     entrypoint: ['bash', '/scripts/wp-entry.sh']
 
 volumes:

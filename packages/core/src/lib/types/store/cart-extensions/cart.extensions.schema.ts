@@ -1,29 +1,13 @@
 import { z } from 'zod';
+import { CartResponseSchema } from '../cart/cart.schema.js';
 
 /**
- * Cart extensions response
+ * Cart extensions response: the cart, recalculated after the extension's
+ * callback ran.
  */
-export const CartExtensionsResponseSchema = z.looseObject({
-  /**
-   * Extension namespace
-   */
-  namespace: z.string(),
-
-  /**
-   * Extension data that was stored
-   */
-  data: z.record(z.string(), z.unknown()),
-
-  /**
-   * Success status
-   */
-  success: z.boolean(),
-
-  /**
-   * Error message if operation failed
-   */
-  error: z.string().optional(),
-});
+export const CartExtensionsResponseSchema = CartResponseSchema.describe(
+  'The cart, recalculated after the extension ran.'
+);
 
 export type CartExtensionsResponse = z.infer<
   typeof CartExtensionsResponseSchema
