@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { PAST_YEAR } from '../../helpers/analytics-period.js';
 import { createAdmin, ok } from '../../helpers/live-clients.js';
 
 const { admin } = createAdmin();
@@ -36,18 +37,25 @@ describe('Admin store settings — integration', () => {
   });
 
   it('creates, reads and deletes a tax class', async () => {
-    const { slug } = await ok(admin.taxClasses.create({ name: 'Test class' }));
-    const found = await ok(admin.taxClasses.get(slug));
-    expect(found).toMatchObject([{ slug }]);
-    await ok(admin.taxClasses.delete(slug));
+    const name = `Test class ${Date.now()}`;
+    const { slug } = await ok(admin.taxClasses.create({ name }));
+    try {
+      const found = await ok(admin.taxClasses.get(slug));
+      expect(found).toMatchObject([{ slug }]);
+    } finally {
+      await ok(admin.taxClasses.delete(slug));
+    }
   });
 
   it('reads the reports', async () => {
-    const [sales] = await ok(admin.reports.getSalesReport({ period: 'year' }));
+    // Not `period: 'year'`: it would be empty in the first days of January.
+    const range = {
+      date_min: PAST_YEAR.after.slice(0, 10),
+      date_max: PAST_YEAR.before.slice(0, 10),
+    };
+    const [sales] = await ok(admin.reports.getSalesReport(range));
     expect(sales.total_orders).toBeGreaterThan(0);
-    const sellers = await ok(
-      admin.reports.getTopSellersReport({ period: 'year' })
-    );
+    const sellers = await ok(admin.reports.getTopSellersReport(range));
     expect(sellers.length).toBeGreaterThan(0);
     await ok(admin.reports.getCouponsTotals());
     await ok(admin.reports.getReviewsTotals());
