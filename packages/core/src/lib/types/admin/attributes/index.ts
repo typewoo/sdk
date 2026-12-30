@@ -12,6 +12,7 @@ schemaRegistry.add(AdminProductAttributeSchema, {
   surface: 'admin',
   route: '/wc/v3/products/attributes',
   kind: 'response',
+  alsoAt: ['/wc/v3/products/attributes/(?P<id>[\\d]+)'],
 });
 schemaRegistry.add(AdminProductAttributeCreateRequestSchema, {
   surface: 'admin',
@@ -35,6 +36,9 @@ schemaRegistry.add(AdminProductAttributeTermSchema, {
   surface: 'admin',
   route: '/wc/v3/products/attributes/(?P<attribute_id>[\\d]+)/terms',
   kind: 'response',
+  alsoAt: [
+    '/wc/v3/products/attributes/(?P<attribute_id>[\\d]+)/terms/(?P<id>[\\d]+)',
+  ],
 });
 schemaRegistry.add(AdminProductAttributeTermCreateRequestSchema, {
   surface: 'admin',

@@ -8,6 +8,7 @@ schemaRegistry.add(AdminBrandSchema, {
   surface: 'admin',
   route: '/wc/v3/products/brands',
   kind: 'response',
+  alsoAt: ['/wc/v3/products/brands/(?P<id>[\\d]+)'],
   // WC JSON Schema declares image as non-nullable, but the live API returns
   // null when no image has been assigned to the brand.
   knownNullable: ['image'],

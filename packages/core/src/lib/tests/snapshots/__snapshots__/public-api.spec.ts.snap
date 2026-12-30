@@ -90,6 +90,7 @@ exports[`Public API surface > exports the expected named symbols 1`] = `
   "AdminProductCategoryService",
   "AdminProductCreateRequestSchema",
   "AdminProductCustomFieldNameQueryParamsSchema",
+  "AdminProductCustomFieldNameSchema",
   "AdminProductDefaultAttributeSchema",
   "AdminProductDuplicateRequestSchema",
   "AdminProductDuplicateResponseSchema",

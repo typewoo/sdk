@@ -34,6 +34,7 @@ schemaRegistry.add(AdminOrderSchema, {
   surface: 'admin',
   route: '/wc/v3/orders',
   kind: 'response',
+  alsoAt: ['/wc/v3/orders/(?P<id>[\\d]+)'],
   // WC JSON Schema declares these as non-nullable, but the live API returns
   // null for orders that have not yet been paid or completed.
   knownNullable: [

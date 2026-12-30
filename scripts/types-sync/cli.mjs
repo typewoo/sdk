@@ -48,6 +48,7 @@ import { buildSdkSourceIndex } from './sdk-source-index.mjs';
 import { reconcileAcrossVersions } from './reconcile.mjs';
 import {
   computeParamCoverage,
+  computeResponseCoverage,
   computeRouteCoverage,
   loadParamAllowlist,
   loadRouteAllowlist,
@@ -332,6 +333,7 @@ async function runCheck(args) {
       allowlist
     );
     drifts.push(...coverageDrifts);
+    drifts.push(...computeResponseCoverage(latestSnapshot, registry));
     drifts.push(
       ...computeParamCoverage(
         latestSnapshot,

@@ -9,6 +9,7 @@ schemaRegistry.add(AdminCouponSchema, {
   surface: 'admin',
   route: '/wc/v3/coupons',
   kind: 'response',
+  alsoAt: ['/wc/v3/coupons/(?P<id>[\\d]+)'],
   // WC JSON Schema declares these as non-nullable, but the live API returns
   // null when they are unset (e.g. no expiry, unlimited usage).
   knownNullable: [

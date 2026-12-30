@@ -7,6 +7,7 @@ schemaRegistry.add(AdminPaymentGatewaySchema, {
   surface: 'admin',
   route: '/wc/v3/payment_gateways',
   kind: 'response',
+  alsoAt: ['/wc/v3/payment_gateways/(?P<id>[\\w-]+)'],
   knownSchemaBugs: [
     {
       field: 'settings',

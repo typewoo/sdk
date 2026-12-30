@@ -187,6 +187,42 @@ export function computeParamCoverage(snapshot, registry, allowlist) {
 }
 
 /**
+ * Report registered routes whose response nothing compares. Like parameters, a
+ * missing response schema would otherwise be hidden by any other schema that
+ * is registered for the route.
+ *
+ * There is no allowlist: when WC publishes nothing usable, register the schema
+ * with `noUpstreamSchema` or `wrongUpstreamSchema` and a reason.
+ *
+ * @param {object} snapshot The captured upstream snapshot
+ * @param {Array<{surface: string, route: string, kind: string}>} registry
+ * @returns {Array<object>} Drift records
+ */
+export function computeResponseCoverage(snapshot, registry) {
+  const key = (e) => `${e.surface}|${e.route}`;
+  const withResponse = new Set(
+    registry.filter((e) => e.kind === 'response').map(key)
+  );
+  const missing = new Map(
+    registry
+      .filter((e) => !withResponse.has(key(e)))
+      // A route WC no longer has is reported as `route-missing-upstream`.
+      .filter((e) => snapshot?.surfaces?.[e.surface]?.[e.route])
+      .map((e) => [key(e), e])
+  );
+  return [...missing.keys()].sort().map((k) => ({
+    surface: missing.get(k).surface,
+    route: missing.get(k).route,
+    kind: 'response',
+    field: '<endpoint>',
+    driftKind: 'response-missing-sdk',
+    severity: 'error',
+    sdk: null,
+    upstream: null,
+  }));
+}
+
+/**
  * Compare upstream routes against registry coverage and return drift records
  * for any route that is neither registered nor allowlisted. Emits one
  * `route-missing-sdk` record per gap, severity `error`.

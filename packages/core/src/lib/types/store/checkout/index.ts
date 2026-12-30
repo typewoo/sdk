@@ -11,7 +11,16 @@ schemaRegistry.add(CheckoutResponseSchema, {
   surface: 'store',
   route: '/wc/store/v1/checkout',
   kind: 'response',
+  alsoAt: ['/wc/store/v1/checkout/(?P<id>[\\d]+)'],
   openEnums: ['payment_method'],
+  knownSchemaBugs: [
+    {
+      field: 'create_account',
+      reason:
+        'A request parameter that WC publishes for /checkout only, and never returns.',
+      driftKinds: ['extra-in-sdk'],
+    },
+  ],
 });
 schemaRegistry.add(CheckoutCreateRequestSchema, {
   surface: 'store',

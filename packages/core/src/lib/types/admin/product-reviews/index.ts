@@ -8,6 +8,7 @@ schemaRegistry.add(AdminProductReviewSchema, {
   surface: 'admin',
   route: '/wc/v3/products/reviews',
   kind: 'response',
+  alsoAt: ['/wc/v3/products/reviews/(?P<id>[\\d]+)'],
 });
 schemaRegistry.add(AdminProductReviewCreateRequestSchema, {
   surface: 'admin',
