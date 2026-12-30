@@ -45,13 +45,18 @@ afterAll(async () => {
 
 describe('Admin Order — integration', () => {
   it('lists orders and validates schema per item with pagination', async () => {
-    const result = await sdk.admin.orders.list({ per_page: 5 });
+    // Only its own order: WooCommerce fails when an order on the page is deleted
+    // while it reads the list, and other specs delete theirs at the same time.
+    const result = await sdk.admin.orders.list({
+      include: [createdOrderId],
+      per_page: 5,
+    });
 
     expect(
       result.error,
       `unexpected error: ${result.error?.code}`
     ).toBeUndefined();
-    expect(Array.isArray(result.data)).toBe(true);
+    expect(result.data?.map((order) => order.id)).toEqual([createdOrderId]);
 
     for (const item of result.data ?? []) {
       const parsed = AdminOrderSchema.safeParse(item);
