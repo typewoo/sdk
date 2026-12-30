@@ -10,6 +10,7 @@ schemaRegistry.add(AnalyticsStockItemSchema, {
   surface: 'analytics',
   route: '/wc-analytics/reports/stock',
   kind: 'response',
+  undocumented: ['low_stock_amount'],
 });
 schemaRegistry.add(AnalyticsStockListQueryParamsSchema, {
   surface: 'analytics',

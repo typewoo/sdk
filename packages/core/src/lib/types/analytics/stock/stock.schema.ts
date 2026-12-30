@@ -31,6 +31,11 @@ export const AnalyticsStockItemSchema = z.looseObject({
     .enum(['instock', 'onbackorder', 'outofstock'])
     .describe('Stock status.'),
   stock_quantity: z.number().describe('Stock quantity.'),
+  // Sent by the reports API, though WC's schema does not mention it.
+  low_stock_amount: z
+    .number()
+    .optional()
+    .describe('Stock quantity at which the product counts as low in stock.'),
   manage_stock: z
     .union([z.boolean(), z.enum(['parent'])])
     .optional()

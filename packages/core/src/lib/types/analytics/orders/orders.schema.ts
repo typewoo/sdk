@@ -99,10 +99,22 @@ export type AnalyticsOrderExtendedInfo = z.infer<
  */
 export const AnalyticsOrderSchema = z.looseObject({
   order_id: z.number().describe('Order ID.'),
+  // `parent_id`, `date` and `total_sales` are sent by the reports API, though
+  // WC's schema does not mention them.
+  parent_id: z
+    .number()
+    .optional()
+    .describe('For a refund, ID of the refunded order. Otherwise 0.'),
   order_number: z
     .union([z.string(), z.number()])
     .optional()
     .describe('Order Number.'),
+  date: z
+    .string()
+    .optional()
+    .describe(
+      "The date reports count the order on (created, paid or completed, as set in the Analytics settings), in the site's timezone."
+    ),
   date_created: z
     .string()
     .describe("Date the order was created, in the site's timezone."),
@@ -113,6 +125,10 @@ export const AnalyticsOrderSchema = z.looseObject({
   status: z.string().describe('Order status.'),
   customer_id: z.number().describe('Customer ID.'),
   net_total: z.number().describe('Net total revenue.'),
+  total_sales: z
+    .number()
+    .optional()
+    .describe('Order total, including taxes and shipping.'),
   num_items_sold: z.number().describe('Number of items sold.'),
   customer_type: z.string().optional().describe('Returning or new customer.'),
   payment_method: z.string().optional().meta({

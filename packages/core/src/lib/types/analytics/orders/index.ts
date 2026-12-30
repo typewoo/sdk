@@ -17,6 +17,7 @@ schemaRegistry.add(AnalyticsOrderSchema, {
   surface: 'analytics',
   route: '/wc-analytics/reports/orders',
   kind: 'response',
+  undocumented: ['parent_id', 'date', 'total_sales'],
 });
 schemaRegistry.add(AnalyticsOrdersListQueryParamsSchema, {
   surface: 'analytics',
