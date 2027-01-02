@@ -87,7 +87,7 @@
     "dotenv": "^17.2.2",
     "esbuild": "0.28.2",
     "eslint": "9.39.5",
-    "eslint-config-prettier": "10.1.8",
+    "eslint-config-prettier": "10.3.0",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-playwright": "^2.0.0",
     "jest": "^30.0.2",
